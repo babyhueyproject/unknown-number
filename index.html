@@ -487,7 +487,7 @@ const CHARACTER_PHOTOS=[
 const photoStamps=[];
 const PHOTO_CAPTIONS=["Lagi santai aja.","Kopi dulu biar nggak ngantuk ☕","Keluar sebentar, sumpek di rumah.","Malam ini belum bisa tidur.","Abis jalan, capek juga ternyata.","Lagi dengerin playlist favorit.","Jangan diketawain ya, baru bangun.","Iseng aja kirim ini.","Nyemil dulu. Kamu udah makan?","Oke, ini yang terakhir."];
 
-const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,stage:0,playerName:"",revealed:new Set(),playerLikes:{food:"",drink:"",weather:"",hobby:""}};
+const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
 const story={
   beats:[
     {at:1,key:"restless",text:"Sebetulnya aku dari tadi cuma muter-muter di kamar. Niatnya mau tidur, tapi malah kepikiran sesuatu.",ask:"Kamu pernah begitu juga?"},
@@ -497,8 +497,11 @@ const story={
     {at:16,key:"truth",text:"Mungkin aku takut jawabannya. Kalau dia sudah nggak ingin dengar apa pun dariku, aku harus menerima itu.",ask:"Tapi anehnya, malam ini aku malah cerita ke kamu."}
   ],
   topics:{
+    food:{w:["bakso","mie","mi","makanan","makan","kuliner","lapar","pedas","kuah","soto","nasi"],a:["Kalau soal makanan, aku gampang luluh sama semangkuk bakso yang kuahnya masih panas. Apalagi kalau hujan.","Aku bukan tipe yang harus makan mahal. Bakso enak di pinggir jalan saja sudah bisa bikin mood membaik."],q:["Kamu tim bakso urat atau bakso halus?","Kalau lagi lapar malam-malam, makanan apa yang paling kamu cari?","Ada tempat makan sederhana yang menurutmu wajib dicoba?"]},
+    drink:{w:["matcha","minuman","minum","teh","kopi","cokelat","boba","susu","jus"],a:["Belakangan aku lagi suka matcha. Ada rasa pahit tipis yang justru bikin nagih.","Kalau lagi pengin santai, aku biasanya pilih matcha dingin. Rasanya cocok buat nemenin waktu kosong."],q:["Kamu lebih suka minuman manis atau yang agak pahit?","Kalau boleh pilih satu minuman buat nemenin ngobrol, kamu pilih apa?","Kamu punya minuman andalan yang nggak pernah bikin bosan?"]},
+    hiking:{w:["hiking","mendaki","gunung","naik gunung","pendakian","trekking","jalur","camping","kemah","puncak"],a:["Aku suka hiking. Capeknya memang terasa, tapi suasana di jalur dan udara pegunungan selalu bikin aku ingin balik lagi.","Ada sesuatu yang menenangkan waktu jalan pelan di jalur gunung. Nggak harus buru-buru sampai puncak."],q:["Kamu pernah hiking atau naik gunung?","Kalau jalan-jalan, kamu lebih suka alam atau suasana kota?","Tempat alam mana yang paling ingin kamu datangi?"]},
     night:{w:["malam","begadang","tidur","mimpi","pagi","subuh","dinihari","terjaga"],a:["Malam punya cara sendiri bikin hal-hal kecil terasa lebih besar.","Kalau siang kita bisa sibuk mengalihkan pikiran. Malam agak susah diajak kompromi."],q:["Kamu memang sering terjaga sampai larut?","Kalau belum bisa tidur, biasanya kamu ngapain?"]},
-    rain:{w:["hujan","gerimis","mendung","payung","basah","petir"],a:["Aku suka suara hujan dari balik jendela. Rasanya dunia sedikit melambat.","Hujan kadang bikin suasana jadi sendu, padahal nggak ada kejadian apa-apa."],q:["Kamu suka hujan atau justru terganggu?","Ada kenangan tertentu yang selalu muncul kalau hujan?"]},
+    rain:{w:["hujan","gerimis","mendung","payung","basah","petir","kabut","berkabut","cuaca","dingin","rintik"],a:["Cuaca favoritku hujan berkabut. Suasananya tenang, agak dingin, dan bikin ingin duduk lama sambil dengar suara hujan.","Aku paling suka suasana hujan yang turun bareng kabut tipis. Rasanya dunia jadi lebih pelan dan nyaman."],q:["Kamu suka suasana hujan berkabut juga, atau lebih suka cuaca cerah?","Kalau hujan turun, kamu lebih suka di rumah atau tetap jalan keluar?"]},
     longing:{w:["rindu","kangen","merindukan","ingat","teringat"],a:["Rindu itu kadang datang tanpa permisi. Hal kecil saja bisa jadi pemicunya.","Ada orang yang sudah lama nggak kita temui, tapi masih sering lewat di kepala."],q:["Kamu sedang merindukan seseorang?","Kalau bisa mengirim satu pesan ke orang itu, kamu mau bilang apa?"]},
     lonely:{w:["sendiri","kesepian","sepi","sunyi"],a:["Kadang yang dicari bukan keramaian. Cuma satu orang yang rasanya aman diajak bicara.","Aneh ya, bisa merasa sepi bahkan saat ada banyak orang di sekitar."],q:["Kalau sedang merasa begitu, kamu biasanya mencari teman atau memilih diam?","Menurutmu, apa bedanya sendiri dan kesepian?"]},
     love:{w:["pacar","mantan","gebetan","pasangan","cinta","sayang","putus","hubungan"],a:["Hubungan itu kadang bukan soal siapa yang paling benar. Kadang soal siapa yang masih mau memahami.","Ada hal-hal yang baru terasa penting setelah jaraknya mulai jauh."],q:["Menurutmu, lebih sulit memulai hubungan atau mempertahankannya?","Kamu lebih percaya kata-kata atau tindakan?"]},
@@ -507,13 +510,41 @@ const story={
     music:{w:["musik","lagu","nyanyi","konser","gitar","playlist","band"],a:["Satu lagu kadang bisa menyimpan suasana dari masa yang sudah lewat.","Aku suka lagu yang liriknya terasa seperti seseorang sedang mengatakan hal yang nggak berani kita ucapkan."],q:["Lagu apa yang akhir-akhir ini sering kamu putar?","Kamu lebih suka musik yang menenangkan atau yang ramai?"]},
     home:{w:["rumah","pulang","kamar","kampung","kontrakan","kos","kosan"],a:["Rumah seharusnya jadi tempat kita nggak perlu berpura-pura.","Kadang yang dirindukan dari rumah bukan bangunannya, tapi suasana dan orang-orangnya."],q:["Buat kamu, rumah itu tempat atau orang?","Kamu lebih suka suasana ramai di rumah atau tenang?"]},
     sad:{w:["sedih","kecewa","menangis","nangis","kehilangan","takut","cemas","marah"],a:["Nggak semua hal harus langsung baik-baik saja. Kadang cukup dilewati satu malam dulu.","Kamu nggak harus merapikan semua perasaanmu sebelum menceritakannya."],q:["Kamu ingin cerita, atau lebih nyaman kalau aku menemani ngobrol hal lain?","Apa yang paling berat dari keadaan itu?"]},
-    friend:{w:["teman","sahabat","kawan","pertemanan","dikhianati"],a:["Teman yang baik mungkin bukan yang selalu punya jawaban, tapi yang nggak buru-buru pergi.","Kadang pertemanan berubah bukan karena pertengkaran besar, tapi karena hal-hal kecil yang dibiarkan."],q:["Kamu punya teman yang bisa diajak cerita apa saja?","Menurutmu, apa yang bikin seseorang layak disebut sahabat?"]},
-    food:{w:["makanan","makan","bakso","mie","mi","sate","nasi","seblak","soto","ayam","kuliner"],a:["Kalau soal makanan, aku gampang banget luluh sama semangkuk bakso. Apalagi kalau kuahnya masih panas."],q:["Kamu tim bakso juga, atau punya makanan favorit lain?"]},
-    drink:{w:["minuman","matcha","kopi","teh","jus","susu","cokelat"],a:["Aku lagi suka matcha. Ada rasa pahit lembut yang entah kenapa bikin nyaman."],q:["Kalau kamu, biasanya pesan minuman apa kalau lagi ingin memanjakan diri?"]},
-    weather:{w:["cuaca","hujan","gerimis","kabut","mendung","dingin","cerah","panas"],a:["Cuaca favoritku hujan berkabut. Jalanan jadi tenang, udara dingin, dan rasanya pengin jalan agak jauh."],q:["Kamu suka suasana hujan berkabut juga, atau lebih suka cuaca cerah?"]},
-    hobby:{w:["hobi","hobby","hiking","mendaki","gunung","trekking","jalan-jalan","alam","outdoor"],a:["Kalau ada waktu luang, aku suka hiking. Capeknya justru bikin kepala terasa lebih ringan."],q:["Kamu punya kegiatan yang bikin lupa waktu? Atau mau coba hiking bareng suatu hari? 😄"]}
+    friend:{w:["teman","sahabat","kawan","pertemanan","dikhianati"],a:["Teman yang baik mungkin bukan yang selalu punya jawaban, tapi yang nggak buru-buru pergi.","Kadang pertemanan berubah bukan karena pertengkaran besar, tapi karena hal-hal kecil yang dibiarkan."],q:["Kamu punya teman yang bisa diajak cerita apa saja?","Menurutmu, apa yang bikin seseorang layak disebut sahabat?"]}
   }
 };
+
+const smallTalkBanks = {
+  greeting: [
+    "Hehe, aku jadi merasa aneh juga. Biasanya kalau salah nomor, orang langsung tutup chat. Kamu malah masih di sini.",
+    "Aku Raina, by the way. Tadi terlalu sibuk minta maaf sampai lupa kenalan. Senang akhirnya tahu nama kamu, hehe.",
+    "Malam kamu sejauh ini gimana? Semoga nggak seberantakan hariku, salah kirim pesan begini.",
+    "Aku nggak bermaksud mengganggu, kok. Cuma senang ternyata kamu menanggapinya dengan santai.",
+    "Kamu tipe yang gampang ngobrol sama orang baru, atau sebenarnya lagi baik hati saja malam ini? Hehe."
+  ],
+  daily: [
+    "Hari ini aku lumayan banyak kegiatan. Sekarang baru bisa duduk tenang sambil pegang HP.",
+    "Tadi sempat mau keluar beli sesuatu, tapi akhirnya mager. Kamu kalau sudah di rumah biasanya betah atau gampang bosan?",
+    "Aku suka momen setelah semua urusan selesai. Rasanya baru bisa jadi diri sendiri.",
+    "Hari ini ada kejadian kecil yang bikin kamu senyum nggak?",
+    "Kalau hari sedang biasa-biasa saja, hal sederhana apa yang biasanya bisa memperbaiki mood kamu?"
+  ],
+  interests: [
+    "Aku suka kalau obrolan bisa pindah dari hal receh ke hal yang ternyata menarik. Kamu biasanya paling semangat kalau ngobrolin apa?",
+    "Aku lagi pengin cari rekomendasi tontonan atau lagu baru. Akhir-akhir ini kamu lagi suka apa?",
+    "Kalau punya satu hari kosong tanpa kewajiban, kamu bakal menghabiskannya dengan cara apa?",
+    "Aku penasaran, kamu lebih suka rencana yang spontan atau semuanya harus disiapkan dulu?",
+    "Kamu kelihatannya punya cerita sendiri. Aku suka dengar orang cerita tentang hal yang mereka sukai."
+  ],
+  playful: [
+    "Aku harus hati-hati nih, ngobrol sama kamu ternyata bisa bikin lupa waktu. 😉",
+    "Kamu memang selalu seramah ini ke nomor yang salah, atau aku sedang beruntung?",
+    "Aku tadinya mau pamit setelah minta maaf. Tapi kok sekarang malah menunggu balasanmu, ya?",
+    "Jangan bikin aku salah paham, ya. Nanti aku kira kamu memang sengaja ingin kenalan. Hehe.",
+    "Sepertinya kamu punya cara sendiri bikin obrolan sederhana jadi menyenangkan."
+  ]
+};
+
 const rules=[
   [/^(boleh|iya boleh|boleh aja|silakan|tanya aja|tanya saja|apa|memangnya apa)[.! ]*$/,"consent",["Aku mau tanya sesuatu yang agak random. Kamu percaya nggak kalau pertemuan yang nggak disengaja kadang bisa berarti?","Kamu pernah nggak ingin menghubungi seseorang, tapi akhirnya mengurungkan niat karena takut mengganggu?","Menurutmu, kenapa ada orang yang justru lebih mudah bicara saat malam?"]],
   [/\b(siapa kamu|kamu siapa|nama kamu|namamu|ini siapa)\b/,"identity",["Untuk sekarang, anggap saja aku orang yang salah menekan nomor. Nama bisa belakangan, ya?","Aku belum tahu harus memperkenalkan diri sebagai siapa ke orang yang baru kukenal lewat salah sambung.","Kalau aku kasih nama sekarang, rasanya malah seperti mengarang identitas. Haha."]],
@@ -533,15 +564,6 @@ function pick(arr,key){let fresh=arr.filter(x=>!state.recent.includes(key+"|"+x)
 function topicsFor(ws){return Object.entries(story.topics).filter(([k,t])=>ws.some(w=>t.w.includes(w))).map(([k])=>k);}
 function learn(text){
   const ws=tokens(text),topics=topicsFor(ws);state.turn++;
-  const raw=norm(text);
-  if(/\b(aku|saya|gue|gua|gw)\b/.test(raw)){
-    if(/\b(suka|favorit|kesukaan|paling doyan|gemar)\b/.test(raw)){
-      if(/\b(bakso|makanan|sate|soto|seblak|mie|mi ayam|nasi goreng|rendang)\b/.test(raw))state.playerLikes.food=text.trim();
-      if(/\b(matcha|kopi|teh|jus|susu|minuman)\b/.test(raw))state.playerLikes.drink=text.trim();
-      if(/\b(hujan|kabut|mendung|cerah|dingin|panas|cuaca)\b/.test(raw))state.playerLikes.weather=text.trim();
-      if(/\b(hiking|mendaki|gunung|trekking|gaming|game|musik|membaca|fotografi|olahraga|hobi)\b/.test(raw))state.playerLikes.hobby=text.trim();
-    }
-  }
   ws.forEach(w=>state.words.set(w,(state.words.get(w)||0)+1));
   ws.forEach((a,i)=>{if(!state.links.has(a))state.links.set(a,new Map());for(let j=Math.max(0,i-3);j<=Math.min(ws.length-1,i+3);j++){if(i!==j){let m=state.links.get(a),b=ws[j];m.set(b,(m.get(b)||0)+1);}}});
   topics.forEach(t=>state.topics.set(t,(state.topics.get(t)||0)+1));
@@ -557,6 +579,36 @@ function learn(text){
   updateContactIdentity();
   return {ws,topics};
 }
+
+const playerDiscoveryQuestions = [
+  {key:"hobby", question:"Kalau lagi punya waktu luang, biasanya kamu paling suka ngapain?", follow:"Oh, menarik. Aku suka dengar cerita tentang hal yang bikin seseorang semangat."},
+  {key:"music", question:"Kalau soal musik, kamu biasanya suka genre atau penyanyi siapa?", follow:"Aku jadi punya gambaran sedikit tentang selera musikmu."},
+  {key:"food", question:"Kalau makanan, ada yang jadi favorit atau selalu kamu cari?", follow:"Hehe, sepertinya aku mulai tahu cara menyenangkan kamu."},
+  {key:"film", question:"Kamu lebih suka film atau series? Genre apa yang paling kamu nikmati?", follow:"Menarik juga. Selera tontonan kadang bisa cerita banyak tentang seseorang."},
+  {key:"routine", question:"Hari-harimu biasanya lebih sering sibuk kerja, kuliah, atau ada kegiatan lain?", follow:"Makasih sudah cerita. Aku jadi lebih kenal sedikit sama keseharianmu."}
+];
+function askNextPlayerDiscovery(){
+  const next=playerDiscoveryQuestions.find(q=>!state.profileAsked.has(q.key));
+  if(!next)return "Sekarang gantian kamu yang boleh tanya apa saja tentang aku. Jangan sungkan, ya. 😊";
+  state.profileAsked.add(next.key);
+  state.lastProfileQuestion=next.key;
+  const name=state.playerName?state.playerName+", ":"";
+  return name+next.question;
+}
+function recordPlayerDiscovery(text){
+  const key=state.lastProfileQuestion;
+  if(!key)return "";
+  const clean=String(text||"").trim();
+  if(clean.length<2)return "";
+  state.playerProfile[key]=clean;
+  state.lastProfileQuestion="";
+  const transition=playerDiscoveryQuestions.find(q=>q.key===key)?.follow||"";
+  return transition || "Makasih sudah cerita. Aku senang jadi tahu sedikit tentang kamu. 😊";
+}
+function playerNameCall(){
+  return state.playerName ? state.playerName : "kamu";
+}
+
 function revealBeat(){
   const b=story.beats.find(x=>state.turn>=x.at&&!state.revealed.has(x.key));
   if(!b)return "";
@@ -567,9 +619,10 @@ let papCount=0,characterNamed=false,rainaKnown=false,blocked=false,rudeCount=0;
 const sentPhotoIndices=[];
 // PAP cooldown: one photo per local calendar day, and the next one requires a higher heart level.
 let papPending=false;
-const papCooldownKey="salahSambungRainaPapCooldown";
+// Status PAP mengikuti satu sesi cerita yang sedang dimainkan.
+// Tidak memuat hitungan dari localStorage agar sisa data pengujian lama
+// tidak membuat PAP pertama pada perkenalan baru dianggap sudah terpakai.
 let lastPapDate="",lastPapHeartLevel=-1;
-try{const savedPap=JSON.parse(localStorage.getItem(papCooldownKey)||"{}");lastPapDate=savedPap.date||"";lastPapHeartLevel=Number.isInteger(savedPap.heartLevel)?savedPap.heartLevel:-1;}catch(e){}
 function currentHeartLevel(){const score=state.relationshipScore;return score>=22?6:score>=19?5:score>=16?4:score>=13?3:score>=9?2:score>=5?1:0;}
 function localDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function papCooldownMessage(){
@@ -672,7 +725,6 @@ function addPhotoMessage(i){
   updateHomePreview("Mengirim foto", "in");
   playIncomingBubble();papCount++;papPending=false;
   lastPapDate=localDayKey();lastPapHeartLevel=currentHeartLevel();
-  try{localStorage.setItem(papCooldownKey,JSON.stringify({date:lastPapDate,heartLevel:lastPapHeartLevel}));}catch(e){}
   updateContactIdentity();
 }
 function endAfterRudeMessages(){
@@ -748,20 +800,37 @@ function papReply(){
 function flirtTone(reply){
   if(typeof reply!=="string"||!reply||reply.startsWith("__")||blocked)return reply;
   const level=currentHeartLevel();
-  if(level<=0)return reply;
-  const endings=[
-    "",
-    " Kadang aku senang juga kalau kamu yang muncul di notifikasi. 😊",
-    " Ngobrol sama kamu ternyata mulai jadi kebiasaan yang menyenangkan. 😉",
-    " Jangan bikin aku salah tingkah terus, ya. 🙈",
-    " Aku mulai nyaman kalau kamu dekat begini… jangan tiba-tiba menghilang. 💙",
-    " Aneh, ya. Aku jadi menunggu pesanmu lebih sering dari yang mau kuakui. 💜",
-    " Kalau begini terus, bisa-bisa aku benar-benar jatuh hati sama kamu. ❤️"
-  ];
-  // Avoid adding flirt tags to short factual/system-style replies or responses already carrying a flirt cue.
-  if(reply.length<35||/❤️|💜|💙|😉|😏|🙈/.test(reply))return reply;
-  return reply+endings[level];
+  const name=state.playerName;
+  // Sebutan nama mulai terasa setelah pemain memperkenalkan diri.
+  if(name&&level>=0&&state.turn>=2&&Math.random()<0.22&&!reply.includes(name)){
+    reply=name+", "+reply.charAt(0).toLowerCase()+reply.slice(1);
+  }
+  if(level<=0||state.turn<5)return reply;
+  // Kuning mulai flirty; tingkat berikutnya semakin hangat.
+  if(level===1){
+    if(Math.random()<0.24&&!/[😉😏🙈🥰]/.test(reply))reply+=" Hehe, kamu ternyata menarik juga, ya. 😉";
+    return reply;
+  }
+  if(level>=6){
+    if(Math.random()<0.34&&!/\bsayang\b/i.test(reply))reply="Sayang, "+reply.charAt(0).toLowerCase()+reply.slice(1);
+    if(Math.random()<0.22&&!/[❤️🥰]/.test(reply))reply+=" Aku senang kamu ada di sini. ❤️";
+    return reply;
+  }
+  if(Math.random()>(level>=4?0.30:0.22))return reply;
+  if(/❤️|💜|💙|😉|😏|🙈|🥰/.test(reply))return reply;
+  const endings=[""," Aku suka kalau kamu cerita begini. 😊"," Kamu ternyata punya cara sendiri bikin obrolan jadi seru. 😉"," Aduh, jangan bikin aku senyum sendiri, dong. 🙈"," Aku mulai nyaman ngobrol sama kamu. 💙"," Jujur, aku jadi agak menunggu pesanmu. 💜"];
+  return reply+endings[Math.min(level,endings.length-1)];
 }
+function keepOneQuestion(reply){
+  if(typeof reply!=="string")return reply;
+  const first=reply.indexOf("?");
+  if(first<0)return reply;
+  // Potong sisa balasan setelah pertanyaan pertama agar tidak ada pertanyaan susulan bertumpuk.
+  const before=reply.slice(0,first+1);
+  const after=reply.slice(first+1).replace(/(?:[^.!?]*[.!?]\s*)+/g,"").trim();
+  return (before+(after?" "+after:" ")).trim();
+}
+
 function respondCore(text){
   const n=norm(text);
   if(!n)return "Pesanmu kosong. Mau coba kirim lagi?";
@@ -776,25 +845,38 @@ function respondCore(text){
     return "Cukup. Aku nggak mau menerima kata-kata seperti itu lagi. Jangan hubungi aku.";
   }
   const {ws,topics}=learn(text);
-  const nameMatch = text.match(/(?:nama aku|nama saya|namaku|nam saya|aku bernama|saya bernama|panggil aku|panggil saya|gue namanya|gw namanya|aku namanya|saya namanya)\s+([A-Za-zÀ-ÿ'-]+)/i)
-    || text.match(/^(?:aku|saya|gue|gua|gw)\s+([A-ZÀ-Ý][a-zà-ÿ'-]{1,})[.! ]*$/);
+  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan").split(/\s+/));
+  const nameCandidates = [];
+  const namePattern = /(?:nama aku|nama saya|namaku|nam saya|aku bernama|saya bernama|panggil aku|panggil saya|gue namanya|gw namanya|aku namanya|saya namanya|\baku|\bsaya|\bgue|\bgua|\bgw)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,})/gi;
+  let nameHit;
+  while((nameHit=namePattern.exec(text))!==null){
+    const candidate=nameHit[1];
+    if(!nameStopWords.has(norm(candidate)))nameCandidates.push(candidate);
+  }
+  if(!state.playerName && state.turn<=4){
+    const standalone=text.trim().match(/^([A-ZÀ-Ý][a-zà-ÿ'-]{1,})[.! ]*$/);
+    if(standalone && !nameStopWords.has(norm(standalone[1])))nameCandidates.push(standalone[1]);
+  }
+  const nameMatch=nameCandidates.length? [null,nameCandidates[nameCandidates.length-1]]:null;
   if(!characterNamed && nameMatch){
     const playerName=nameMatch[1];
     revealCharacterProfile();
     state.playerName=playerName;
     rainaKnown=true;
     updateContactIdentity();
-    return pick(["Ohh, "+playerName+" ya. Aku Raina. Udah aku save nomormu 😉","Hai "+playerName+"! Aku Raina. Biar nggak unknown terus, hehe.","Oke, "+playerName+"! Aku Raina. Save yaa 😄"],"save-name");
+    return pick(["Hai "+playerName+"! Aku Raina. Senang akhirnya kenalan juga. 😊","Ohh, "+playerName+" ya. Aku Raina. Aku panggil kamu begitu, ya. 😉","Oke, "+playerName+"! Aku Raina. Sekarang kita nggak asing-asing amat, hehe."],"save-name")+" "+askNextPlayerDiscovery();
   }
   if(wantsPhoto(text)){
-    // PAP pertama adalah bagian dari alur perkenalan yang sudah disetujui:
-    // boleh diminta sejak awal percakapan, tanpa harus menyebut nama atau menaikkan level hati.
-    // Batas satu PAP per hari dan syarat level baru berlaku setelah PAP pertama.
+    if(!characterNamed)return "Eits, kenalan dulu dong. Kamu siapa? 😄";
+    // PAP pertama adalah bagian dari alur perkenalan yang sudah disetujui: boleh diberikan satu kali tanpa syarat level.
     if(papCount===0){
-      if(papPending)return papCooldownMessage();
+      // Jatah PAP pertama gratis, tetapi hanya setelah perkenalan dua arah.
+      // Menebak nama Raina saja tidak memenuhi syarat dan tidak pernah mengirim foto otomatis.
+      if(!rainaKnown||!characterNamed)
+        return "Hehe, kenalan dulu yang benar, dong. Aku sudah tahu kamu siapa, tapi kamu juga harus kenal aku dulu. 😊";
+      if(papPending)return "Hehe, tunggu sebentar ya… fotonya lagi aku siapin 🙈";
       papReply();return "__PHOTO_SENT__";
     }
-    if(!characterNamed)return "Eits, kenalan dulu dong. Kamu siapa? 😄";
     // Setelah PAP pertama, maksimal satu PAP pada setiap tanggal lokal dan setiap PAP berikutnya
     // baru terbuka setelah level hati naik minimal satu tingkat dari saat PAP terakhir.
     const cooldownReply=papCooldownMessage();
@@ -802,22 +884,19 @@ function respondCore(text){
     if(papCount<10){papReply();return "__PHOTO_SENT__";}
     return "Hehe, jatah PAP-ku sudah habis. Yang terakhir itu memang khusus buat kamu ❤️";
   }
-  // Raina reveals her own favorites in small pieces and uses them to invite the player to share theirs.
-  if(/\b(makanan kesukaan|makanan favorit|makanan kesukaanmu|makanan favoritmu|kamu suka makan apa|suka makan apa|bakso)\b/.test(n)){
-    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Wah, kamu suka itu juga? Aku paling suka bakso. Apalagi kalau kuahnya panas dan banyak sambalnya. Biasanya kamu punya tempat bakso andalan nggak?";
-    return "Kalau aku, makanan kesukaan itu bakso. Sederhana, tapi selalu berhasil bikin mood membaik. Kalau kamu, makanan yang paling kamu cari saat lapar apa?";
-  }
-  if(/\b(minuman kesukaan|minuman favorit|minuman favoritmu|minuman kesukaanmu|kamu suka minum apa|matcha)\b/.test(n)){
-    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Oh, kamu suka minuman itu? Aku lagi suka matcha. Yang creamy tapi rasa tehnya masih terasa. Kamu lebih suka matcha dingin atau hangat?";
-    return "Aku lagi suka matcha. Warnanya cantik, rasanya lembut, sedikit pahit… entah, ada sesuatu yang bikin aku betah. Kamu biasanya suka minuman apa?";
-  }
-  if(/\b(cuaca kesukaan|cuaca favorit|cuaca favoritmu|cuaca kesukaanmu|kamu suka cuaca apa|hujan berkabut|hujan|kabut)\b/.test(n)){
-    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Hujan memang punya suasana sendiri, ya. Aku paling suka hujan berkabut—udara dingin, jalanan sepi. Kamu suka menikmati cuaca begitu dari rumah atau malah keluar?";
-    return "Aku paling suka hujan berkabut. Rasanya tenang, dingin, sedikit misterius. Kalau kamu, cuaca seperti apa yang bikin betah?";
-  }
-  if(/\b(hobi|hobby|kegiatan favorit|kamu suka ngapain|kamu suka melakukan apa|hiking|mendaki|trekking)\b/.test(n)){
-    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|hobi|gemar)\b/.test(n))return "Seru juga! Aku suka hiking. Rasanya menyenangkan bisa jauh sebentar dari keramaian. Kamu lebih suka jalur santai atau yang cukup menantang?";
-    return "Aku suka hiking. Bukan yang harus buru-buru sampai puncak, justru aku suka perjalanan dan suasana alamnya. Kamu punya hobi yang bikin kamu merasa hidup?";
+  if(state.lastProfileQuestion){
+    const pendingKey=state.lastProfileQuestion;
+    const discoveryReply=recordPlayerDiscovery(text);
+    const asksRainaBack=/\b(kamu|lu|lo|dirimu|kalau kamu|kalo kamu)\b/i.test(text) && /\b(suka|favorit|kesukaan|apa|gimana|bagaimana|kamu sendiri)\b/i.test(text);
+    if(asksRainaBack){
+      const topicForKey={hobby:"interests",music:"music",food:"food",film:"film",routine:"daily"};
+      const topic=topicForKey[pendingKey];
+      if(topic && story.topics[topic]){
+        const obj=story.topics[topic];
+        return pick(obj.a,"topic-"+topic);
+      }
+    }
+    if(discoveryReply)return discoveryReply;
   }
   for(const [re,key,answers] of rules){if(re.test(n))return pick(answers,key);}
   if(/\b(kamu punya pacar|punya pasangan|sudah menikah|status kamu)\b/.test(n))return "Hahaha, pertanyaannya mulai pribadi. Kita bahkan belum tahu nama masing-masing.";
@@ -826,20 +905,38 @@ function respondCore(text){
   if(/\b(kenapa memilih aku|kenapa cerita ke aku|percaya sama aku)\b/.test(n))return "Awalnya bukan memilih kamu. Tapi kamu membalas, lalu obrolannya berjalan. Mungkin itu saja dulu.";
   if(state.mood==="vulnerable"){
     const empathy=pick(["Terima kasih sudah cerita. Aku nggak mau asal memberi nasihat kalau belum benar-benar paham.","Aku dengar kamu. Kadang menceritakan sedikit saja sudah butuh keberanian.","Kamu nggak harus menyelesaikan semuanya malam ini. Pelan-pelan saja."],"empathy");
-    const beat=revealBeat();return empathy+(beat?" "+beat:" Aku boleh tanya, apa yang paling kamu butuhkan sekarang?");
+    const beat=state.turn>=7?revealBeat():"";
+    return empathy+(beat?" "+beat:" Kalau kamu nyaman, bagian mana yang paling ingin kamu ceritakan?");
+  }
+  if(topics.length && /\b(kamu|lu|lo|dirimu|kamu sendiri)\b/i.test(text) && /\b(suka|favorit|kesukaan|apa|gimana|bagaimana)\b/i.test(text)){
+    const askedTopic=topics.sort((a,b)=>(state.topics.get(b)||0)-(state.topics.get(a)||0))[0];
+    const knownTopic=story.topics[askedTopic];
+    if(knownTopic)return pick(knownTopic.a,"topic-"+askedTopic);
   }
   if(topics.length){
     const t=topics.sort((a,b)=>(state.topics.get(b)||0)-(state.topics.get(a)||0))[0],obj=story.topics[t];
-    const beat=state.turn>=4&&state.turn%3===1?revealBeat():"";
-    return pick(obj.a,"topic-"+t)+" "+pick(obj.q,"question-"+t)+(beat?" "+beat:"");
+    // Satu balasan hanya punya satu pertanyaan utama. Story beat menggantikan pertanyaan topik, bukan ditumpuk.
+    const beat=state.turn>=7&&state.turn%4===1?revealBeat():"";
+    return beat || (pick(obj.a,"topic-"+t)+" "+pick(obj.q,"question-"+t));
   }
   if(text.trim().endsWith("?"))return pick(["Aku belum punya jawaban yang bagus untuk itu. Tapi aku ingin tahu kenapa kamu menanyakannya.","Kalau menurut pengalamanku, jawabannya mungkin tergantung orangnya. Kamu sendiri bagaimana?","Pertanyaanmu menarik. Boleh aku balik tanya, apa yang membuatmu penasaran soal itu?"],"question");
-  const beat=state.turn>=4&&state.turn%3===1?revealBeat():"";if(beat)return beat;
-  if(state.mood==="playful")return pick(["Hahaha, kamu ternyata lumayan susah ditebak.","Aku mulai bisa membayangkan gaya bicaramu. Tapi mungkin aku salah.","Oke, aku catat itu sebagai sisi humor kamu malam ini."],"playful");
-  if(state.trust>=3||state.comfort>=5)return pick(["Aku mulai merasa obrolan ini nggak seperti bicara dengan orang asing lagi.","Entah kenapa, ngobrol sama kamu terasa cukup mudah. Kamu memang selalu terbuka seperti ini?"],"closer");
-  return pick(["Aku paham sedikit. Tapi coba ceritakan bagian yang paling penting menurutmu.","Hmm. Aku ingin tahu lebih banyak, tapi nggak mau membuatmu merasa sedang diwawancarai.","Kita ternyata bisa ngobrol cukup jauh untuk dua orang yang awalnya salah sambung.","Boleh aku tanya sesuatu yang sedikit lebih personal?","Aku suka cara kamu melihat hal itu. Apa pengalamanmu yang membuatmu berpikir begitu?"],"fallback");
+  // Fase awal: bahasa ringan seperti dua orang yang baru salah sambung, bukan langsung membahas hubungan.
+  if(state.turn<=5){
+    return pick([
+      "Hehe, aku juga tadinya cuma mau minta maaf lalu selesai. Ternyata kamu masih membalas. Lagi santai malam ini?",
+      "Sepertinya kita sama-sama belum tidur. Aku biasanya sudah mau istirahat jam segini, tapi malam ini malah masih pegang HP.",
+      "Tenang, aku nggak akan ganggu lama-lama. Aku cuma agak penasaran sama orang yang ternyata menerima pesanku.",
+      "Btw, aku Raina. Rasanya kurang sopan kalau ngobrol tanpa kenalan sama sekali. Senang akhirnya kita sudah kenalan. Kamu lagi santai malam ini?",
+      "Aku biasanya agak canggung kalau mulai ngobrol sama orang baru. Tapi sejauh ini kamu nggak bikin suasananya kaku, hehe.",
+      "Kamu lagi di rumah atau masih ada kegiatan di luar? Aku sendiri sudah rebahan dari tadi."
+    ],"new-acquaintance");
+  }
+  const beat=state.turn>=8&&state.turn%5===2?revealBeat():"";if(beat)return beat;
+  if(state.mood==="playful")return pick(["Hahaha, ternyata kamu lumayan asyik diajak ngobrol.","Oke, bagian itu bikin aku senyum. Sepertinya obrolan kita nggak akan membosankan.","Aku mulai menangkap selera humormu. Tipis-tipis receh, ya?", ...smallTalkBanks.playful],"playful");
+  if(state.trust>=3||state.comfort>=5)return pick(["Aku mulai merasa obrolan ini nggak sekaku waktu pertama kali salah nomor.","Ternyata ngobrol sama kamu cukup mudah. Aku suka suasana yang nggak dipaksakan begini.","Aku jadi lebih santai cerita sedikit-sedikit ke kamu.", ...smallTalkBanks.interests],"closer");
+  return pick(["Oh begitu. Aku baru tahu sudut pandang itu.","Hehe, masuk akal juga. Aku suka dengar cerita orang, apalagi kalau mereka punya pengalaman sendiri.","Kita ternyata sudah ngobrol lumayan jauh untuk dua orang yang awalnya salah sambung.","Aku senang obrolannya mengalir begini. Nggak terasa canggung seperti tadi.","Menarik juga. Aku jadi punya gambaran sedikit tentang kamu.", ...smallTalkBanks.daily, ...smallTalkBanks.greeting],"fallback");
 }
-function respond(text){return flirtTone(respondCore(text));}
+function respond(text){return keepOneQuestion(flirtTone(respondCore(text)));}
 
 function now(){return new Date();}
 function timeText(d=now()){return new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false}).format(d);}
@@ -867,12 +964,108 @@ function addMessage(text,side,stamp=now()){
   const meta=document.createElement("div");meta.className="meta";meta.textContent=(side==="out"?"Kamu":"Unknown")+" · "+timeText(stamp)+(side==="out"?" · Terkirim":"");
   row.append(bubble,meta);$("#messages").appendChild(row);$("#messages").scrollTop=$("#messages").scrollHeight;
   updateHomePreview(text,side);
-  if(side==="in")playIncomingBubble();else playOutgoingBubble();
+  if(side==="in"){
+    playIncomingBubble();
+    // Incoming character message is now awaiting the player's reply.
+    if(typeof followupState!=="undefined") scheduleRainaFollowup();
+  } else {
+    playOutgoingBubble();
+    // Any player reply ends the current unanswered streak; next timer starts after Raina responds.
+    if(typeof followupState!=="undefined") resetFollowupAfterPlayerReply();
+  }
 }
+
+// Raina follow-up: bila pesan terakhirnya belum dibalas, kirim satu pesan pancingan tiap 5 jam,
+// maksimal tiga kali. Status disimpan lokal agar tetap berjalan setelah tab ditutup/dibuka ulang.
+const followupStorageKey = "salahSambungRainaFollowup_v1";
+const FOLLOWUP_DELAY = 5 * 60 * 60 * 1000;
+const FOLLOWUP_LIMIT = 3;
+let followupState = { dueAt: 0, count: 0, lastMessage: "", active: false };
+let followupTimer = null;
+try {
+  const saved = JSON.parse(localStorage.getItem(followupStorageKey) || "null");
+  if (saved && typeof saved === "object") {
+    followupState = {
+      dueAt: Number(saved.dueAt) || 0,
+      count: Math.max(0, Math.min(FOLLOWUP_LIMIT, Number(saved.count) || 0)),
+      lastMessage: String(saved.lastMessage || ""),
+      active: !!saved.active
+    };
+  }
+} catch (e) {}
+function saveFollowupState() {
+  try { localStorage.setItem(followupStorageKey, JSON.stringify(followupState)); } catch (e) {}
+}
+function clearFollowupTimer() {
+  if (followupTimer) clearTimeout(followupTimer);
+  followupTimer = null;
+}
+function resetFollowupAfterPlayerReply() {
+  clearFollowupTimer();
+  followupState = { dueAt: 0, count: 0, lastMessage: "", active: false };
+  saveFollowupState();
+}
+function scheduleRainaFollowup() {
+  clearFollowupTimer();
+  if (blocked || followupState.count >= FOLLOWUP_LIMIT) {
+    followupState.active = false;
+    followupState.dueAt = 0;
+    saveFollowupState();
+    return;
+  }
+  followupState.active = true;
+  if (!followupState.dueAt) followupState.dueAt = Date.now() + FOLLOWUP_DELAY;
+  saveFollowupState();
+  const wait = Math.max(0, followupState.dueAt - Date.now());
+  followupTimer = setTimeout(sendRainaFollowup, wait);
+}
+function sendRainaFollowup() {
+  clearFollowupTimer();
+  if (blocked || !followupState.active || followupState.count >= FOLLOWUP_LIMIT) return;
+  const banks = [
+    [
+      "Hei… masih sibuk, ya? Nggak apa-apa, aku cuma mampir sebentar. Tadi obrolan kita kepikiran lagi. 🙂",
+      "Aku nggak mau ganggu, kok. Cuma mau memastikan pesanku kemarin nggak tenggelam di antara notifikasi lain.",
+      "Sepertinya kamu lagi punya banyak kegiatan. Semoga harimu baik, ya. Aku cuma ingin menyapa."
+    ],
+    [
+      "Aku muncul lagi, hehe. Kalau kamu sedang sibuk, balas nanti saja. Aku nggak sedang menghitung menit… mungkin sedikit. 😉",
+      "Tadi aku hampir mengirim pesan, lalu mikir jangan-jangan kamu sedang istirahat. Jadi sekarang aku cuma titip halo dulu.",
+      "Kita belum selesai ngobrol, kan? Kalau suatu saat kamu senggang, aku masih ada di sini."
+    ],
+    [
+      "Ini sapaan terakhir dariku dulu, ya. Aku nggak mau jadi notifikasi yang mengganggu. Tapi kalau kamu ingin lanjut ngobrol, aku senang.",
+      "Oke, aku kasih kamu ruang dulu. Kalau nanti kangen ngobrol, kamu tahu harus cari siapa. Hehe. 💙",
+      "Aku nggak akan spam lagi setelah ini. Semoga kita bisa lanjut ngobrol saat waktumu lebih longgar."
+    ]
+  ];
+  const level = currentHeartLevel();
+  let candidates = banks[Math.min(followupState.count, FOLLOWUP_LIMIT - 1)];
+  if (level >= 3 && followupState.count === 1) {
+    candidates = candidates.concat(["Aku jadi penasaran, kamu sengaja bikin aku menunggu atau memang sedang sibuk? 😉"]);
+  }
+  const message = pick(candidates, "followup-" + followupState.count);
+  followupState.count += 1;
+  followupState.lastMessage = message;
+  followupState.dueAt = followupState.count < FOLLOWUP_LIMIT ? Date.now() + FOLLOWUP_DELAY : 0;
+  followupState.active = followupState.count < FOLLOWUP_LIMIT;
+  saveFollowupState();
+  addMessage(message, "in");
+  if (followupState.active) scheduleRainaFollowup();
+}
+function resumeRainaFollowup() {
+  if (followupState.active && followupState.count < FOLLOWUP_LIMIT) scheduleRainaFollowup();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && followupState.active && followupState.dueAt && Date.now() >= followupState.dueAt) {
+    sendRainaFollowup();
+  }
+});
+
 function showTyping(on){$("#typing").classList.toggle("show",on);if(on)$("#messages").scrollTop=$("#messages").scrollHeight;}
 $("#dateLabel").textContent=dateText();
 $("#messages").innerHTML="";
-const opening=[["in","Kamu masih bangun?"],["out","Iya. Siapa ini?"],["in","Aduh, maaf. Aku kira ini nomor seseorang."],["out","Berarti kamu salah sambung."],["in","Iya, sepertinya begitu. Maaf ganggu malam-malam."],["in","Tapi... boleh aku tanya sesuatu?"]];
+const opening=[["in","Halo… maaf, ini benar nomor yang tadi aku hubungi?"],["out","Kayaknya kamu salah nomor."],["in","Aduh, iya ya. Maaf banget, aku salah simpan satu angka."],["out","Hehe, nggak apa-apa."],["in","Untung kamu jawab baik-baik. Aku sempat takut dikira orang iseng."],["in","Kamu lagi sibuk atau kebetulan masih pegang HP?"]];
 let chatOpened=false;
 function showScreen(id){
   ["splash","whatsAppHome","conversation"].forEach(x=>$("#"+x).classList.toggle("active",x===id));
@@ -892,6 +1085,7 @@ function enterChat(){
   updateHomePreview(opening[opening.length-1][1],"in");
   // Opening incoming bubbles receive a soft chat sound after audio is unlocked.
   playIncomingBubble();
+  if(typeof followupState!=="undefined") scheduleRainaFollowup();
   setTimeout(()=>$("#messageInput").focus(),120);
 }
 

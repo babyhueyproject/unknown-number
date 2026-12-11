@@ -487,7 +487,7 @@ const CHARACTER_PHOTOS=[
 const photoStamps=[];
 const PHOTO_CAPTIONS=["Lagi santai aja.","Kopi dulu biar nggak ngantuk ☕","Keluar sebentar, sumpek di rumah.","Malam ini belum bisa tidur.","Abis jalan, capek juga ternyata.","Lagi dengerin playlist favorit.","Jangan diketawain ya, baru bangun.","Iseng aja kirim ini.","Nyemil dulu. Kamu udah makan?","Oke, ini yang terakhir."];
 
-const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,stage:0,playerName:"",revealed:new Set()};
+const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,stage:0,playerName:"",revealed:new Set(),playerLikes:{food:"",drink:"",weather:"",hobby:""}};
 const story={
   beats:[
     {at:1,key:"restless",text:"Sebetulnya aku dari tadi cuma muter-muter di kamar. Niatnya mau tidur, tapi malah kepikiran sesuatu.",ask:"Kamu pernah begitu juga?"},
@@ -507,7 +507,11 @@ const story={
     music:{w:["musik","lagu","nyanyi","konser","gitar","playlist","band"],a:["Satu lagu kadang bisa menyimpan suasana dari masa yang sudah lewat.","Aku suka lagu yang liriknya terasa seperti seseorang sedang mengatakan hal yang nggak berani kita ucapkan."],q:["Lagu apa yang akhir-akhir ini sering kamu putar?","Kamu lebih suka musik yang menenangkan atau yang ramai?"]},
     home:{w:["rumah","pulang","kamar","kampung","kontrakan","kos","kosan"],a:["Rumah seharusnya jadi tempat kita nggak perlu berpura-pura.","Kadang yang dirindukan dari rumah bukan bangunannya, tapi suasana dan orang-orangnya."],q:["Buat kamu, rumah itu tempat atau orang?","Kamu lebih suka suasana ramai di rumah atau tenang?"]},
     sad:{w:["sedih","kecewa","menangis","nangis","kehilangan","takut","cemas","marah"],a:["Nggak semua hal harus langsung baik-baik saja. Kadang cukup dilewati satu malam dulu.","Kamu nggak harus merapikan semua perasaanmu sebelum menceritakannya."],q:["Kamu ingin cerita, atau lebih nyaman kalau aku menemani ngobrol hal lain?","Apa yang paling berat dari keadaan itu?"]},
-    friend:{w:["teman","sahabat","kawan","pertemanan","dikhianati"],a:["Teman yang baik mungkin bukan yang selalu punya jawaban, tapi yang nggak buru-buru pergi.","Kadang pertemanan berubah bukan karena pertengkaran besar, tapi karena hal-hal kecil yang dibiarkan."],q:["Kamu punya teman yang bisa diajak cerita apa saja?","Menurutmu, apa yang bikin seseorang layak disebut sahabat?"]}
+    friend:{w:["teman","sahabat","kawan","pertemanan","dikhianati"],a:["Teman yang baik mungkin bukan yang selalu punya jawaban, tapi yang nggak buru-buru pergi.","Kadang pertemanan berubah bukan karena pertengkaran besar, tapi karena hal-hal kecil yang dibiarkan."],q:["Kamu punya teman yang bisa diajak cerita apa saja?","Menurutmu, apa yang bikin seseorang layak disebut sahabat?"]},
+    food:{w:["makanan","makan","bakso","mie","mi","sate","nasi","seblak","soto","ayam","kuliner"],a:["Kalau soal makanan, aku gampang banget luluh sama semangkuk bakso. Apalagi kalau kuahnya masih panas."],q:["Kamu tim bakso juga, atau punya makanan favorit lain?"]},
+    drink:{w:["minuman","matcha","kopi","teh","jus","susu","cokelat"],a:["Aku lagi suka matcha. Ada rasa pahit lembut yang entah kenapa bikin nyaman."],q:["Kalau kamu, biasanya pesan minuman apa kalau lagi ingin memanjakan diri?"]},
+    weather:{w:["cuaca","hujan","gerimis","kabut","mendung","dingin","cerah","panas"],a:["Cuaca favoritku hujan berkabut. Jalanan jadi tenang, udara dingin, dan rasanya pengin jalan agak jauh."],q:["Kamu suka suasana hujan berkabut juga, atau lebih suka cuaca cerah?"]},
+    hobby:{w:["hobi","hobby","hiking","mendaki","gunung","trekking","jalan-jalan","alam","outdoor"],a:["Kalau ada waktu luang, aku suka hiking. Capeknya justru bikin kepala terasa lebih ringan."],q:["Kamu punya kegiatan yang bikin lupa waktu? Atau mau coba hiking bareng suatu hari? 😄"]}
   }
 };
 const rules=[
@@ -529,6 +533,15 @@ function pick(arr,key){let fresh=arr.filter(x=>!state.recent.includes(key+"|"+x)
 function topicsFor(ws){return Object.entries(story.topics).filter(([k,t])=>ws.some(w=>t.w.includes(w))).map(([k])=>k);}
 function learn(text){
   const ws=tokens(text),topics=topicsFor(ws);state.turn++;
+  const raw=norm(text);
+  if(/\b(aku|saya|gue|gua|gw)\b/.test(raw)){
+    if(/\b(suka|favorit|kesukaan|paling doyan|gemar)\b/.test(raw)){
+      if(/\b(bakso|makanan|sate|soto|seblak|mie|mi ayam|nasi goreng|rendang)\b/.test(raw))state.playerLikes.food=text.trim();
+      if(/\b(matcha|kopi|teh|jus|susu|minuman)\b/.test(raw))state.playerLikes.drink=text.trim();
+      if(/\b(hujan|kabut|mendung|cerah|dingin|panas|cuaca)\b/.test(raw))state.playerLikes.weather=text.trim();
+      if(/\b(hiking|mendaki|gunung|trekking|gaming|game|musik|membaca|fotografi|olahraga|hobi)\b/.test(raw))state.playerLikes.hobby=text.trim();
+    }
+  }
   ws.forEach(w=>state.words.set(w,(state.words.get(w)||0)+1));
   ws.forEach((a,i)=>{if(!state.links.has(a))state.links.set(a,new Map());for(let j=Math.max(0,i-3);j<=Math.min(ws.length-1,i+3);j++){if(i!==j){let m=state.links.get(a),b=ws[j];m.set(b,(m.get(b)||0)+1);}}});
   topics.forEach(t=>state.topics.set(t,(state.topics.get(t)||0)+1));
@@ -774,19 +787,37 @@ function respondCore(text){
     return pick(["Ohh, "+playerName+" ya. Aku Raina. Udah aku save nomormu 😉","Hai "+playerName+"! Aku Raina. Biar nggak unknown terus, hehe.","Oke, "+playerName+"! Aku Raina. Save yaa 😄"],"save-name");
   }
   if(wantsPhoto(text)){
-    if(!characterNamed)return "Eits, kenalan dulu dong. Kamu siapa? 😄";
-    // PAP pertama adalah bagian dari alur perkenalan yang sudah disetujui: boleh diberikan satu kali tanpa syarat level.
+    // PAP pertama adalah bagian dari alur perkenalan yang sudah disetujui:
+    // boleh diminta sejak awal percakapan, tanpa harus menyebut nama atau menaikkan level hati.
+    // Batas satu PAP per hari dan syarat level baru berlaku setelah PAP pertama.
     if(papCount===0){
-      const cooldownReply=papCooldownMessage();
-      if(cooldownReply)return cooldownReply;
+      if(papPending)return papCooldownMessage();
       papReply();return "__PHOTO_SENT__";
     }
+    if(!characterNamed)return "Eits, kenalan dulu dong. Kamu siapa? 😄";
     // Setelah PAP pertama, maksimal satu PAP pada setiap tanggal lokal dan setiap PAP berikutnya
     // baru terbuka setelah level hati naik minimal satu tingkat dari saat PAP terakhir.
     const cooldownReply=papCooldownMessage();
     if(cooldownReply)return cooldownReply;
     if(papCount<10){papReply();return "__PHOTO_SENT__";}
     return "Hehe, jatah PAP-ku sudah habis. Yang terakhir itu memang khusus buat kamu ❤️";
+  }
+  // Raina reveals her own favorites in small pieces and uses them to invite the player to share theirs.
+  if(/\b(makanan kesukaan|makanan favorit|makanan kesukaanmu|makanan favoritmu|kamu suka makan apa|suka makan apa|bakso)\b/.test(n)){
+    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Wah, kamu suka itu juga? Aku paling suka bakso. Apalagi kalau kuahnya panas dan banyak sambalnya. Biasanya kamu punya tempat bakso andalan nggak?";
+    return "Kalau aku, makanan kesukaan itu bakso. Sederhana, tapi selalu berhasil bikin mood membaik. Kalau kamu, makanan yang paling kamu cari saat lapar apa?";
+  }
+  if(/\b(minuman kesukaan|minuman favorit|minuman favoritmu|minuman kesukaanmu|kamu suka minum apa|matcha)\b/.test(n)){
+    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Oh, kamu suka minuman itu? Aku lagi suka matcha. Yang creamy tapi rasa tehnya masih terasa. Kamu lebih suka matcha dingin atau hangat?";
+    return "Aku lagi suka matcha. Warnanya cantik, rasanya lembut, sedikit pahit… entah, ada sesuatu yang bikin aku betah. Kamu biasanya suka minuman apa?";
+  }
+  if(/\b(cuaca kesukaan|cuaca favorit|cuaca favoritmu|cuaca kesukaanmu|kamu suka cuaca apa|hujan berkabut|hujan|kabut)\b/.test(n)){
+    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|favorit|kesukaan)\b/.test(n))return "Hujan memang punya suasana sendiri, ya. Aku paling suka hujan berkabut—udara dingin, jalanan sepi. Kamu suka menikmati cuaca begitu dari rumah atau malah keluar?";
+    return "Aku paling suka hujan berkabut. Rasanya tenang, dingin, sedikit misterius. Kalau kamu, cuaca seperti apa yang bikin betah?";
+  }
+  if(/\b(hobi|hobby|kegiatan favorit|kamu suka ngapain|kamu suka melakukan apa|hiking|mendaki|trekking)\b/.test(n)){
+    if(/\b(aku|saya|gue|gua|gw)\b/.test(n)&&/\b(suka|hobi|gemar)\b/.test(n))return "Seru juga! Aku suka hiking. Rasanya menyenangkan bisa jauh sebentar dari keramaian. Kamu lebih suka jalur santai atau yang cukup menantang?";
+    return "Aku suka hiking. Bukan yang harus buru-buru sampai puncak, justru aku suka perjalanan dan suasana alamnya. Kamu punya hobi yang bikin kamu merasa hidup?";
   }
   for(const [re,key,answers] of rules){if(re.test(n))return pick(answers,key);}
   if(/\b(kamu punya pacar|punya pasangan|sudah menikah|status kamu)\b/.test(n))return "Hahaha, pertanyaannya mulai pribadi. Kita bahkan belum tahu nama masing-masing.";

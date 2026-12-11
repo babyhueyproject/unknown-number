@@ -166,6 +166,29 @@ button:focus-visible,input:focus-visible{outline:2px solid #a9d7ff;outline-offse
 
 /* v0.18: no visible date/time labels */
 .scene-date,.meta,.wa-chat-time{display:none!important}
+
+/* Cross-device icon normalization: inline SVG replaces Unicode icon glyphs */
+.ui-icon{
+  display:block;
+  width:1em;height:1em;
+  flex:0 0 auto;
+  overflow:visible;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.wa-actions{align-items:center}
+.wa-actions .ui-icon{width:23px;height:23px}
+.wa-search>.ui-icon{width:16px;height:16px}
+.round-btn .ui-icon,.profile-back .ui-icon{width:19px;height:19px}
+.photo-viewer button .ui-icon{width:21px;height:21px}
+.profile-statusline .ui-icon{width:13px;height:13px;display:inline-block;vertical-align:-2px}
+.profile-blocked .ui-icon{width:14px;height:14px;display:inline-block;vertical-align:-2px}
+.gallery-title .ui-icon{width:17px;height:17px;display:inline-block;vertical-align:-3px}
+
 </style>
 </head>
 <body>
@@ -187,10 +210,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #a9d7ff;outline-offse
   <section class="screen wa-home-screen" id="whatsAppHome" aria-label="Beranda WhatsApp">
     <header class="wa-home-head">
       
-      <div class="wa-actions" aria-hidden="true"><span>⌕</span><span>⋮</span></div>
+      <div class="wa-actions" aria-hidden="true"><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></span><span><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg></span></div>
     </header>
     <div class="wa-home-tools">
-      <div class="wa-search">⌕ <span>Cari</span></div>
+      <div class="wa-search"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg> <span>Cari</span></div>
       <div class="wa-tabs"><span class="active">Semua</span><span>Belum dibaca</span><span>Favorit</span></div>
     </div>
     <div class="wa-section-label">PESAN</div>
@@ -206,10 +229,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #a9d7ff;outline-offse
 
   <section class="screen" id="conversation" aria-label="Percakapan aktif">
     <header class="chat-head glass">
-      <button class="round-btn back-home" id="backHome" aria-label="Kembali ke beranda WhatsApp">‹</button>
+      <button class="round-btn back-home" id="backHome" aria-label="Kembali ke beranda WhatsApp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <div class="avatar">?</div>
       <div class="identity"><div class="name" id="contactName">Unknown Number</div><div class="sub" id="presence">Nomor tidak dikenal</div></div>
-      <button class="round-btn" id="infoButton" aria-label="Info percakapan">ⓘ</button>
+      <button class="round-btn" id="infoButton" aria-label="Info percakapan"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>
     </header>
     <div class="scene-date" id="dateLabel">Hari ini</div>
     <div class="intro"><strong>Nomor ini tidak ada di kontakmu.</strong>Pesan pertama datang tanpa penjelasan.</div>
@@ -237,25 +260,25 @@ button:focus-visible,input:focus-visible{outline:2px solid #a9d7ff;outline-offse
 
   <section class="profile-screen" id="profileScreen" aria-label="Profil karakter">
     <div class="profile-top">
-      <button class="profile-back" id="profileBack" aria-label="Kembali">‹</button>
+      <button class="profile-back" id="profileBack" aria-label="Kembali"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <div><div class="profile-heading">Info kontak</div><div class="profile-subheading">Profil kontak</div></div>
     </div>
     <div class="profile-cover"><img id="profileCover" alt="Foto profil Raina"></div>
     <div class="profile-ident">
       <img class="profile-avatar" id="profileAvatar" alt="Foto profil Raina">
-      <div><div class="profile-name">Raina</div><div class="profile-statusline">⊘ Anda diblokir</div></div>
+      <div><div class="profile-name">Raina</div><div class="profile-statusline"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="m3.6 3.6 8.8 8.8"/></svg> Anda diblokir</div></div>
     </div>
     <div class="profile-card glass">
       <div class="profile-row"><div class="profile-label">Tentang</div><div class="profile-value" id="profileBio">Anak malam, penikmat kopi, musik random, dan obrolan yang awalnya nggak direncanakan. ♡</div></div>
       <div class="profile-row"><div class="profile-label">Status</div><div class="profile-value"><i id="profileStatus">“Kadang yang jauh malah lebih jujur daripada yang dekat.”</i></div></div>
       <div class="profile-row"><div class="profile-label">Terakhir dilihat</div><div class="profile-value" id="profileLastSeen">Hari ini</div></div>
-      <div class="profile-row"><div class="profile-value profile-blocked">⊘ Kontak ini telah memblokir Anda.</div></div>
+      <div class="profile-row"><div class="profile-value profile-blocked"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="m3.6 3.6 8.8 8.8"/></svg> Kontak ini telah memblokir Anda.</div></div>
     </div>
-    <div class="gallery-title glass"><span>▧　Media, Foto & Video</span><span id="galleryCount">0/10</span></div>
+    <div class="gallery-title glass"><span><svg class="ui-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2"/><circle cx="7" cy="7" r="1.3"/><path d="m3.5 14 4.2-4 2.8 2.5 2.2-2 3.8 3.5"/></svg>　Media, Foto & Video</span><span id="galleryCount">0/10</span></div>
     <div class="gallery-grid" id="galleryGrid"></div>
   </section>
   <div class="photo-viewer" id="photoViewer">
-    <button id="closeViewer" aria-label="Tutup">×</button>
+    <button id="closeViewer" aria-label="Tutup"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
     <img id="viewerImage" alt="Foto Raina">
     <div class="viewer-stamp" id="viewerStamp"></div>
   </div>

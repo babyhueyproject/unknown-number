@@ -496,7 +496,7 @@ const story={
     {at:16,key:"truth",text:"Mungkin aku takut jawabannya. Kalau dia sudah nggak ingin dengar apa pun dariku, aku harus menerima itu.",ask:"Tapi anehnya, malam ini aku malah cerita ke kamu."}
   ],
   topics:{
-    food:{w:["bakso","mie","mi","makanan","makan","kuliner","lapar","pedas","kuah","soto","nasi"],a:["Kalau soal makanan, aku gampang luluh sama semangkuk bakso yang kuahnya masih panas. Apalagi kalau hujan.","Aku bukan tipe yang harus makan mahal. Bakso enak di pinggir jalan saja sudah bisa bikin mood membaik."],q:["Kamu tim bakso urat atau bakso halus?","Kalau lagi lapar malam-malam, makanan apa yang paling kamu cari?","Ada tempat makan sederhana yang menurutmu wajib dicoba?"]},
+    food:{w:["bakso","mie","mi","makanan","makan","kuliner","lapar","pedas","kuah","soto","nasi"],a:["Kalau soal makanan, aku gampang luluh sama semangkuk bakso yang kuahnya masih panas. Apalagi kalau hujan.","Aku bukan tipe yang harus makan mahal. Bakso enak di pinggir jalan saja sudah bisa bikin mood membaik."],q:["Kamu tim bakso urat atau bakso halus?","Kalau lagi lapar, makanan apa yang paling kamu cari?","Ada tempat makan sederhana yang menurutmu wajib dicoba?"]},
     drink:{w:["matcha","minuman","minum","teh","kopi","cokelat","boba","susu","jus"],a:["Belakangan aku lagi suka matcha. Ada rasa pahit tipis yang justru bikin nagih.","Kalau lagi pengin santai, aku biasanya pilih matcha dingin. Rasanya cocok buat nemenin waktu kosong."],q:["Kamu lebih suka minuman manis atau yang agak pahit?","Kalau boleh pilih satu minuman buat nemenin ngobrol, kamu pilih apa?","Kamu punya minuman andalan yang nggak pernah bikin bosan?"]},
     hiking:{w:["hiking","mendaki","gunung","naik gunung","pendakian","trekking","jalur","camping","kemah","puncak"],a:["Aku suka hiking. Capeknya memang terasa, tapi suasana di jalur dan udara pegunungan selalu bikin aku ingin balik lagi.","Ada sesuatu yang menenangkan waktu jalan pelan di jalur gunung. Nggak harus buru-buru sampai puncak."],q:["Kamu pernah hiking atau naik gunung?","Kalau jalan-jalan, kamu lebih suka alam atau suasana kota?","Tempat alam mana yang paling ingin kamu datangi?"]},
     night:{w:["malam","begadang","tidur","mimpi","pagi","subuh","dinihari","terjaga"],a:["Malam punya cara sendiri bikin hal-hal kecil terasa lebih besar.","Kalau siang kita bisa sibuk mengalihkan pikiran. Malam agak susah diajak kompromi."],q:["Kamu memang sering terjaga sampai larut?","Kalau belum bisa tidur, biasanya kamu ngapain?"]},
@@ -844,7 +844,7 @@ function respondCore(text){
     return "Cukup. Aku nggak mau menerima kata-kata seperti itu lagi. Jangan hubungi aku.";
   }
   const {ws,topics}=learn(text);
-  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan").split(/\s+/));
+  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum").split(/\s+/));
   const nameCandidates = [];
   const namePattern = /(?:nama aku|nama saya|namaku|nam saya|aku bernama|saya bernama|panggil aku|panggil saya|gue namanya|gw namanya|aku namanya|saya namanya|\baku|\bsaya|\bgue|\bgua|\bgw)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,})/gi;
   let nameHit;
@@ -853,7 +853,9 @@ function respondCore(text){
     if(!nameStopWords.has(norm(candidate)))nameCandidates.push(candidate);
   }
   if(!state.playerName && state.turn<=4){
-    const standalone=text.trim().match(/^([A-ZÀ-Ý][a-zà-ÿ'-]{1,})[.! ]*$/);
+    // Satu kata berdiri sendiri hanya dianggap nama jika bukan sapaan atau respons umum.
+    // Kata ambigu seperti "Hai", "Halo", "Iya", dan "Oke" tidak boleh mengubah identitas pemain.
+    const standalone=text.trim().match(/^([A-ZÀ-Ý][a-zà-ÿ'-]{2,})[.! ]*$/);
     if(standalone && !nameStopWords.has(norm(standalone[1])))nameCandidates.push(standalone[1]);
   }
   const nameMatch=nameCandidates.length? [null,nameCandidates[nameCandidates.length-1]]:null;
@@ -944,13 +946,51 @@ function respond(text){
   const rudeInput=/\\b(anjing|asu|bangsat|bajingan|kampret|jancuk|jancok|goblok|tolol|bego|idiot|kontol|memek|ngentot|fuck|fucking|shit|bitch|asshole|tai|monyet)\\b/i.test(norm(text));
   const reply=respondCore(text);
   // Saat Raina sedang menegur pemain, jangan tambahkan nama, rayuan, atau emoji flirty.
-  return keepOneQuestion(rudeInput?reply:flirtTone(reply));
+  return timeAwareText(keepOneQuestion(rudeInput?reply:flirtTone(reply)));
 }
 
 function now(){return new Date();}
 function timeText(d=now()){return new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false}).format(d);}
 function dateText(d=now()){return new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
 
+// Satu sumber konteks waktu untuk seluruh dialog: mengikuti kalender dan jam lokal perangkat.
+function getRainaTimeContext(d=now()){
+  const hour=d.getHours();
+  const weekday=new Intl.DateTimeFormat("id-ID",{weekday:"long"}).format(d);
+  const weekend=d.getDay()===0||d.getDay()===6;
+  let period,periodPhrase,activity;
+  if(hour>=5&&hour<11){period="pagi";periodPhrase="pagi ini";activity=weekend?"menikmati pagi dengan santai":"mulai menjalani aktivitas";}
+  else if(hour>=11&&hour<15){period="siang";periodPhrase="siang ini";activity=weekend?"mencari makan siang":"istirahat sebentar dari aktivitas";}
+  else if(hour>=15&&hour<18){period="sore";periodPhrase="sore ini";activity=weekend?"menikmati waktu santai":"baru punya waktu untuk beristirahat";}
+  else if(hour>=18&&hour<23){period="malam";periodPhrase="malam ini";activity="mulai bersantai setelah aktivitas";
+  }else{period="dini hari";periodPhrase="dini hari ini";activity="masih terjaga dan mencoba beristirahat";}
+  return {date:d,weekday,weekend,period,periodPhrase,activity,hour};
+}
+function timeAwareText(value,d=now()){
+  if(typeof value!=="string"||!value)return value;
+  const c=getRainaTimeContext(d);
+  let text=value;
+  // Tangani dialog yang khusus terjadi menjelang tidur sebelum mengganti frasa waktu umum.
+  const lateNightPattern=/Sepertinya kita sama-sama belum tidur\. Aku biasanya sudah mau istirahat jam segini, tapi malam ini malah masih pegang HP\./gi;
+  if(c.period==="malam"||c.period==="dini hari"){
+    text=text.replace(lateNightPattern,"Sepertinya kita sama-sama belum tidur. Aku biasanya sudah mau istirahat jam segini, tapi "+c.periodPhrase+" malah masih pegang HP.");
+  }else{
+    text=text.replace(lateNightPattern,"Sepertinya kita sama-sama masih sempat pegang HP. Aku sendiri lagi "+c.activity+".");
+  }
+  text=text.replace(/Malam kamu sejauh ini/gi,c.period.charAt(0).toUpperCase()+c.period.slice(1)+" kamu sejauh ini");
+  text=text.replace(/malam ini/gi,c.periodPhrase);
+  text=text.replace(/malam-malam/gi,"sekarang");
+  text=text.replace(/salah sambung malam ini/gi,"salah sambung "+c.periodPhrase);
+  text=text.replace(/kamu lagi santai malam ini/gi,"kamu lagi santai "+c.periodPhrase);
+  text=text.replace(/baik hati saja malam ini/gi,"baik hati saja "+c.periodPhrase);
+  text=text.replace(/Maaf ganggu malam-malam/gi,"Maaf ganggu sekarang");
+  if(c.period!=="malam"&&c.period!=="dini hari"){
+    text=text.replace(/Menurutmu, kenapa ada orang yang justru lebih mudah bicara saat malam\?/gi,"Menurutmu, kenapa ada orang yang lebih mudah bicara saat suasananya tenang?");
+    text=text.replace(/Selamat malam\./gi,"Istirahat yang cukup, ya.");
+  }
+  text=text.replace(/Hari ini aku lumayan banyak kegiatan\./gi,c.weekend?"Akhir pekan ini aku mencoba menikmati waktu dengan lebih santai.":"Hari "+c.weekday+" ini aku lumayan banyak kegiatan.");
+  return text;
+}
 function updateHomePreview(message,side="in"){
   const preview=$("#whatsAppHome .wa-chat-preview");
   if(!preview)return;
@@ -968,8 +1008,9 @@ function updateHomePreview(message,side="in"){
 }
 
 function addMessage(text,side,stamp=now()){
+  $("#dateLabel").textContent=dateText(stamp);
   const row=document.createElement("div");row.className="rowmsg "+side;
-  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
+  const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=side==="in"?timeAwareText(text,stamp):text;
   const meta=document.createElement("div");meta.className="meta";meta.textContent=(side==="out"?"Kamu":"Unknown")+" · "+timeText(stamp)+(side==="out"?" · Terkirim":"");
   row.append(bubble,meta);$("#messages").appendChild(row);$("#messages").scrollTop=$("#messages").scrollHeight;
   updateHomePreview(text,side);

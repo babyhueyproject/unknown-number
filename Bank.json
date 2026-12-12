@@ -1,0 +1,887 @@
+{
+  "story": {
+    "beats": [
+      {
+        "at": 1,
+        "key": "restless",
+        "text": "Sebetulnya aku dari tadi cuma muter-muter di kamar. Niatnya mau tidur, tapi malah kepikiran sesuatu.",
+        "ask": "Kamu pernah begitu juga?"
+      },
+      {
+        "at": 4,
+        "key": "someone",
+        "text": "Ada seseorang yang belakangan ini beberapa kali muncul di pikiranku. Padahal sudah lama nggak ngobrol.",
+        "ask": "Menurutmu, kalau sudah lama nggak bicara, masih pantas menghubungi duluan?"
+      },
+      {
+        "at": 7,
+        "key": "unfinished",
+        "text": "Yang bikin susah itu bukan cuma kangen. Ada hal yang belum sempat aku bilang waktu masih ada kesempatan.",
+        "ask": "Kamu pernah punya percakapan yang rasanya belum benar-benar selesai?"
+      },
+      {
+        "at": 11,
+        "key": "message",
+        "text": "Aku pernah nulis pesan panjang buat dia. Berkali-kali. Tapi selalu kuhapus sebelum terkirim.",
+        "ask": "Kamu biasanya berani ngomong langsung, atau lebih sering menyimpan semuanya?"
+      },
+      {
+        "at": 16,
+        "key": "truth",
+        "text": "Mungkin aku takut jawabannya. Kalau dia sudah nggak ingin dengar apa pun dariku, aku harus menerima itu.",
+        "ask": "Tapi anehnya, malam ini aku malah cerita ke kamu."
+      }
+    ],
+    "topics": {
+      "food": {
+        "w": [
+          "bakso",
+          "mie",
+          "mi",
+          "makanan",
+          "makan",
+          "kuliner",
+          "lapar",
+          "pedas",
+          "kuah",
+          "soto",
+          "nasi"
+        ],
+        "a": [
+          "Kalau soal makanan, aku gampang luluh sama semangkuk bakso yang kuahnya masih panas. Apalagi kalau hujan.",
+          "Aku bukan tipe yang harus makan mahal. Bakso enak di pinggir jalan saja sudah bisa bikin mood membaik."
+        ],
+        "q": [
+          "Kamu tim bakso urat atau bakso halus?",
+          "Kalau lagi lapar, makanan apa yang paling kamu cari?",
+          "Ada tempat makan sederhana yang menurutmu wajib dicoba?"
+        ]
+      },
+      "drink": {
+        "w": [
+          "matcha",
+          "minuman",
+          "minum",
+          "teh",
+          "kopi",
+          "cokelat",
+          "boba",
+          "susu",
+          "jus"
+        ],
+        "a": [
+          "Belakangan aku lagi suka matcha. Ada rasa pahit tipis yang justru bikin nagih.",
+          "Kalau lagi pengin santai, aku biasanya pilih matcha dingin. Rasanya cocok buat nemenin waktu kosong."
+        ],
+        "q": [
+          "Kamu lebih suka minuman manis atau yang agak pahit?",
+          "Kalau boleh pilih satu minuman buat nemenin ngobrol, kamu pilih apa?",
+          "Kamu punya minuman andalan yang nggak pernah bikin bosan?"
+        ]
+      },
+      "hiking": {
+        "w": [
+          "hiking",
+          "mendaki",
+          "gunung",
+          "naik gunung",
+          "pendakian",
+          "trekking",
+          "jalur",
+          "camping",
+          "kemah",
+          "puncak"
+        ],
+        "a": [
+          "Aku suka hiking. Capeknya memang terasa, tapi suasana di jalur dan udara pegunungan selalu bikin aku ingin balik lagi.",
+          "Ada sesuatu yang menenangkan waktu jalan pelan di jalur gunung. Nggak harus buru-buru sampai puncak."
+        ],
+        "q": [
+          "Kamu pernah hiking atau naik gunung?",
+          "Kalau jalan-jalan, kamu lebih suka alam atau suasana kota?",
+          "Tempat alam mana yang paling ingin kamu datangi?"
+        ]
+      },
+      "night": {
+        "w": [
+          "malam",
+          "begadang",
+          "tidur",
+          "mimpi",
+          "pagi",
+          "subuh",
+          "dinihari",
+          "terjaga"
+        ],
+        "a": [
+          "Malam punya cara sendiri bikin hal-hal kecil terasa lebih besar.",
+          "Kalau siang kita bisa sibuk mengalihkan pikiran. Malam agak susah diajak kompromi."
+        ],
+        "q": [
+          "Kamu memang sering terjaga sampai larut?",
+          "Kalau belum bisa tidur, biasanya kamu ngapain?"
+        ]
+      },
+      "rain": {
+        "w": [
+          "hujan",
+          "gerimis",
+          "mendung",
+          "payung",
+          "basah",
+          "petir",
+          "kabut",
+          "berkabut",
+          "cuaca",
+          "dingin",
+          "rintik"
+        ],
+        "a": [
+          "Cuaca favoritku hujan berkabut. Suasananya tenang, agak dingin, dan bikin ingin duduk lama sambil dengar suara hujan.",
+          "Aku paling suka suasana hujan yang turun bareng kabut tipis. Rasanya dunia jadi lebih pelan dan nyaman."
+        ],
+        "q": [
+          "Kamu suka suasana hujan berkabut juga, atau lebih suka cuaca cerah?",
+          "Kalau hujan turun, kamu lebih suka di rumah atau tetap jalan keluar?"
+        ]
+      },
+      "longing": {
+        "w": [
+          "rindu",
+          "kangen",
+          "merindukan",
+          "ingat",
+          "teringat"
+        ],
+        "a": [
+          "Rindu itu kadang datang tanpa permisi. Hal kecil saja bisa jadi pemicunya.",
+          "Ada orang yang sudah lama nggak kita temui, tapi masih sering lewat di kepala."
+        ],
+        "q": [
+          "Kamu sedang merindukan seseorang?",
+          "Kalau bisa mengirim satu pesan ke orang itu, kamu mau bilang apa?"
+        ]
+      },
+      "lonely": {
+        "w": [
+          "sendiri",
+          "kesepian",
+          "sepi",
+          "sunyi"
+        ],
+        "a": [
+          "Kadang yang dicari bukan keramaian. Cuma satu orang yang rasanya aman diajak bicara.",
+          "Aneh ya, bisa merasa sepi bahkan saat ada banyak orang di sekitar."
+        ],
+        "q": [
+          "Kalau sedang merasa begitu, kamu biasanya mencari teman atau memilih diam?",
+          "Menurutmu, apa bedanya sendiri dan kesepian?"
+        ]
+      },
+      "love": {
+        "w": [
+          "pacar",
+          "mantan",
+          "gebetan",
+          "pasangan",
+          "cinta",
+          "sayang",
+          "putus",
+          "hubungan"
+        ],
+        "a": [
+          "Hubungan itu kadang bukan soal siapa yang paling benar. Kadang soal siapa yang masih mau memahami.",
+          "Ada hal-hal yang baru terasa penting setelah jaraknya mulai jauh."
+        ],
+        "q": [
+          "Menurutmu, lebih sulit memulai hubungan atau mempertahankannya?",
+          "Kamu lebih percaya kata-kata atau tindakan?"
+        ]
+      },
+      "family": {
+        "w": [
+          "ibu",
+          "mama",
+          "ayah",
+          "bapak",
+          "papa",
+          "adik",
+          "kakak",
+          "keluarga",
+          "orangtua"
+        ],
+        "a": [
+          "Keluarga itu kadang rumit. Ada rasa sayang yang nggak selalu mudah diucapkan.",
+          "Semakin dewasa, kadang kita baru mengerti beberapa hal yang dulu terasa biasa."
+        ],
+        "q": [
+          "Kamu dekat dengan keluarga?",
+          "Ada kebiasaan di rumah yang paling kamu rindukan?"
+        ]
+      },
+      "work": {
+        "w": [
+          "kerja",
+          "kantor",
+          "bos",
+          "pekerjaan",
+          "lelah",
+          "capek",
+          "deadline",
+          "kuliah",
+          "sekolah",
+          "tugas"
+        ],
+        "a": [
+          "Kadang hari yang melelahkan bikin kita cuma ingin ada yang bertanya, 'kamu baik-baik saja?'",
+          "Rutinitas bisa bikin hari terasa penuh, tapi belum tentu pikiran ikut terisi."
+        ],
+        "q": [
+          "Hari ini berat?",
+          "Kalau punya waktu bebas sehari, kamu ingin melakukan apa?"
+        ]
+      },
+      "music": {
+        "w": [
+          "musik",
+          "lagu",
+          "nyanyi",
+          "konser",
+          "gitar",
+          "playlist",
+          "band"
+        ],
+        "a": [
+          "Satu lagu kadang bisa menyimpan suasana dari masa yang sudah lewat.",
+          "Aku suka lagu yang liriknya terasa seperti seseorang sedang mengatakan hal yang nggak berani kita ucapkan."
+        ],
+        "q": [
+          "Lagu apa yang akhir-akhir ini sering kamu putar?",
+          "Kamu lebih suka musik yang menenangkan atau yang ramai?"
+        ]
+      },
+      "home": {
+        "w": [
+          "rumah",
+          "pulang",
+          "kamar",
+          "kampung",
+          "kontrakan",
+          "kos",
+          "kosan"
+        ],
+        "a": [
+          "Rumah seharusnya jadi tempat kita nggak perlu berpura-pura.",
+          "Kadang yang dirindukan dari rumah bukan bangunannya, tapi suasana dan orang-orangnya."
+        ],
+        "q": [
+          "Buat kamu, rumah itu tempat atau orang?",
+          "Kamu lebih suka suasana ramai di rumah atau tenang?"
+        ]
+      },
+      "sad": {
+        "w": [
+          "sedih",
+          "kecewa",
+          "menangis",
+          "nangis",
+          "kehilangan",
+          "takut",
+          "cemas",
+          "marah"
+        ],
+        "a": [
+          "Nggak semua hal harus langsung baik-baik saja. Kadang cukup dilewati satu malam dulu.",
+          "Kamu nggak harus merapikan semua perasaanmu sebelum menceritakannya."
+        ],
+        "q": [
+          "Kamu ingin cerita, atau lebih nyaman kalau aku menemani ngobrol hal lain?",
+          "Apa yang paling berat dari keadaan itu?"
+        ]
+      },
+      "friend": {
+        "w": [
+          "teman",
+          "sahabat",
+          "kawan",
+          "pertemanan",
+          "dikhianati"
+        ],
+        "a": [
+          "Teman yang baik mungkin bukan yang selalu punya jawaban, tapi yang nggak buru-buru pergi.",
+          "Kadang pertemanan berubah bukan karena pertengkaran besar, tapi karena hal-hal kecil yang dibiarkan."
+        ],
+        "q": [
+          "Kamu punya teman yang bisa diajak cerita apa saja?",
+          "Menurutmu, apa yang bikin seseorang layak disebut sahabat?"
+        ]
+      }
+    }
+  },
+  "smallTalkBanks": {
+    "greeting": [
+      "Hehe, aku jadi merasa aneh juga. Biasanya kalau salah nomor, orang langsung tutup chat. Kamu malah masih di sini.",
+      "Aku Raina, by the way. Tadi terlalu sibuk minta maaf sampai lupa kenalan. Senang akhirnya tahu nama kamu, hehe.",
+      "Malam kamu sejauh ini gimana? Semoga nggak seberantakan hariku, salah kirim pesan begini.",
+      "Aku nggak bermaksud mengganggu, kok. Cuma senang ternyata kamu menanggapinya dengan santai.",
+      "Kamu tipe yang gampang ngobrol sama orang baru, atau sebenarnya lagi baik hati saja malam ini? Hehe."
+    ],
+    "daily": [
+      "Hari ini aku lumayan banyak kegiatan. Sekarang baru bisa duduk tenang sambil pegang HP.",
+      "Tadi sempat mau keluar beli sesuatu, tapi akhirnya mager. Kamu kalau sudah di rumah biasanya betah atau gampang bosan?",
+      "Aku suka momen setelah semua urusan selesai. Rasanya baru bisa jadi diri sendiri.",
+      "Hari ini ada kejadian kecil yang bikin kamu senyum nggak?",
+      "Kalau hari sedang biasa-biasa saja, hal sederhana apa yang biasanya bisa memperbaiki mood kamu?"
+    ],
+    "interests": [
+      "Aku suka kalau obrolan bisa pindah dari hal receh ke hal yang ternyata menarik. Kamu biasanya paling semangat kalau ngobrolin apa?",
+      "Aku lagi pengin cari rekomendasi tontonan atau lagu baru. Akhir-akhir ini kamu lagi suka apa?",
+      "Kalau punya satu hari kosong tanpa kewajiban, kamu bakal menghabiskannya dengan cara apa?",
+      "Aku penasaran, kamu lebih suka rencana yang spontan atau semuanya harus disiapkan dulu?",
+      "Kamu kelihatannya punya cerita sendiri. Aku suka dengar orang cerita tentang hal yang mereka sukai."
+    ],
+    "playful": [
+      "Aku harus hati-hati nih, ngobrol sama kamu ternyata bisa bikin lupa waktu. 😉",
+      "Kamu memang selalu seramah ini ke nomor yang salah, atau aku sedang beruntung?",
+      "Aku tadinya mau pamit setelah minta maaf. Tapi kok sekarang malah menunggu balasanmu, ya?",
+      "Jangan bikin aku salah paham, ya. Nanti aku kira kamu memang sengaja ingin kenalan. Hehe.",
+      "Sepertinya kamu punya cara sendiri bikin obrolan sederhana jadi menyenangkan."
+    ]
+  },
+  "acquaintanceBank": {
+    "designRules": {
+      "purpose": "Mengenal pemain secara bertahap melalui pertanyaan yang relevan dan respons dua arah.",
+      "selection": [
+        "Jangan mengirim pertanyaan baru jika pemain baru saja bertanya sesuatu; jawab pertanyaan pemain terlebih dahulu.",
+        "Jika Raina sudah mempunyai jawaban tentang dirinya pada story.topics, gunakan jawaban itu sebelum bertanya balik.",
+        "Ajukan maksimal satu pertanyaan dalam satu balasan.",
+        "Jangan menanyakan ulang informasi yang sudah tersimpan di playerProfile.",
+        "Ambil pertanyaan lanjutan dari topik yang sedang dibahas, bukan memilih topik acak.",
+        "Terima jawaban singkat sebagai informasi jika konteksnya jelas; jangan memaksa pemain memakai format kalimat tertentu.",
+        "Jangan menganggap sapaan, kata persetujuan, atau kata umum sebagai nama pemain.",
+        "Gunakan nama pemain setelah nama teridentifikasi dengan yakin."
+      ],
+      "sequence": [
+        "nama_panggilan",
+        "aktivitas_harian",
+        "hobi",
+        "musik",
+        "film_dan_series",
+        "makanan",
+        "minuman",
+        "tempat_favorit",
+        "gaya_liburan",
+        "hal_yang_disukai",
+        "hal_yang_tidak_disukai"
+      ],
+      "questionPolicy": "Urutan ini fleksibel. Ikuti alur chat dan jangan menuntaskan seluruh daftar seperti wawancara."
+    },
+    "questions": {
+      "daily_routine": [
+        "Biasanya kalau sudah selesai semua aktivitas, kamu paling suka ngapain?",
+        "Hari-harimu belakangan ini lebih sering padat atau masih punya banyak waktu santai?",
+        "Kalau lagi penat, kamu biasanya cari suasana baru atau memilih istirahat di rumah?",
+        "Kamu tipe yang suka bikin rencana dari pagi atau jalanin saja dulu?",
+        "Bagian paling kamu tunggu dari rutinitas sehari-hari biasanya apa?",
+        "Kalau akhir pekan datang, kamu lebih suka keluar atau recharge di rumah?"
+      ],
+      "hobbies": [
+        "Kalau lagi punya waktu buat diri sendiri, kegiatan apa yang paling bikin kamu lupa waktu?",
+        "Ada hobi yang sudah kamu suka dari dulu dan belum pernah bosan?",
+        "Belakangan ini ada hal baru yang lagi kamu pelajari?",
+        "Kamu lebih suka kegiatan yang ramai-ramai atau yang bisa dinikmati sendiri?",
+        "Kalau bisa jago satu hal dalam semalam, kamu pengin jago apa?"
+      ],
+      "music": [
+        "Lagu apa yang akhir-akhir ini paling sering kamu putar?",
+        "Kalau lagi butuh semangat, kamu biasanya muter musik yang seperti apa?",
+        "Ada band atau penyanyi yang hampir semua lagunya kamu suka?",
+        "Kamu lebih menikmati lagu karena musiknya atau karena liriknya?",
+        "Pernah nggak satu lagu langsung mengingatkan kamu ke seseorang atau satu masa?"
+      ],
+      "movies_series": [
+        "Kamu lebih sering nonton film atau ngikutin series?",
+        "Genre yang paling gampang bikin kamu betah nonton apa?",
+        "Ada film yang menurutmu wajib ditonton setidaknya sekali?",
+        "Kamu tipe yang suka menebak ending atau menikmati ceritanya saja?",
+        "Kalau aku minta satu rekomendasi tontonan, kamu bakal kasih judul apa?"
+      ],
+      "food_drink": [
+        "Kalau lagi pengin makan enak, kamu biasanya cari makanan apa?",
+        "Kamu lebih suka jajanan pinggir jalan atau nyobain tempat baru yang lagi ramai?",
+        "Ada makanan yang bisa langsung memperbaiki mood kamu?",
+        "Kalau minuman, kamu tim kopi, teh, matcha, atau yang manis-manis?",
+        "Kamu kuat makan pedas atau cuma kelihatan berani di awal?"
+      ],
+      "places_travel": [
+        "Kalau bisa pergi sebentar tanpa mikirin kerjaan, kamu pengin ke mana?",
+        "Kamu lebih suka suasana pantai, gunung, atau kota yang ramai?",
+        "Ada tempat yang pengin banget kamu datangi sejak lama?",
+        "Kalau jalan-jalan, kamu suka itinerary rapi atau spontan saja?",
+        "Kamu lebih suka perjalanan jauh yang penuh cerita atau short escape dekat rumah?"
+      ],
+      "personality_preferences": [
+        "Kamu lebih nyaman jadi pendengar atau orang yang banyak cerita?",
+        "Hal sederhana apa yang biasanya bikin kamu langsung nyaman sama seseorang?",
+        "Kamu lebih suka orang yang humoris, tenang, atau spontan?",
+        "Kalau lagi ada masalah, kamu biasanya cerita ke orang lain atau memikirkannya sendiri dulu?",
+        "Apa hal kecil yang sering orang lain nggak sadar, tapi sebenarnya penting buat kamu?"
+      ],
+      "values_boundaries": [
+        "Menurutmu, hal paling penting supaya obrolan dua orang tetap nyambung itu apa?",
+        "Kamu lebih menghargai kejujuran yang blak-blakan atau cara bicara yang halus?",
+        "Hal apa yang bikin kamu merasa dihargai saat sedang ngobrol?",
+        "Ada kebiasaan dalam komunikasi yang paling kamu nggak suka?",
+        "Kalau sedang butuh waktu sendiri, kamu biasanya bilang langsung atau menghilang sebentar?"
+      ]
+    },
+    "responsePatterns": {
+      "answer_then_reciprocate": [
+        "Kalau aku sendiri, {raina_answer}. Kalau kamu bagaimana?",
+        "Aku biasanya {raina_answer}. Tapi ceritamu tadi bikin aku penasaran, kamu mulai suka itu sejak kapan?",
+        "Oh, aku justru {raina_answer}. Ternyata selera kita bisa beda juga, ya."
+      ],
+      "short_answer": [
+        "Ooh, begitu. Ada cerita di balik pilihan itu, atau memang sudah jadi favoritmu?",
+        "Noted, hehe. Berarti kamu lebih condong ke yang itu, ya.",
+        "Aku nangkep. Kalau disuruh pilih satu saja, kamu tetap pilih itu?"
+      ],
+      "player_asks_raina": [
+        "Kalau aku, {raina_answer}. Kayaknya aku bisa cerita panjang kalau soal itu, hehe.",
+        "Aku lebih suka {raina_answer}. Entah kenapa dari dulu selalu balik ke situ.",
+        "Favoritku {raina_answer}. Sekarang gantian aku penasaran, apa yang bikin kamu suka pilihanmu?"
+      ],
+      "unknown_answer": [
+        "Wah, aku belum pernah kepikiran soal itu. Ceritain sedikit dong, siapa tahu aku jadi ikut suka.",
+        "Aku belum punya jawaban pasti. Kalau dari pengalamanmu sendiri, kamu bakal pilih yang mana?",
+        "Yang itu aku belum tahu banyak. Kamu biasanya suka bagian apanya?"
+      ]
+    }
+  },
+  "flirtBank": {
+    "designRules": {
+      "trigger": "Rayuan muncul sebagai respons terhadap konteks, kehangatan, candaan, pujian, atau kedekatan; bukan setiap balasan.",
+      "reciprocity": "Jika pemain tidak membalas godaan, kembali ke percakapan normal tanpa memaksa.",
+      "frequency": "Maksimal satu kalimat flirty ringan dalam satu balasan. Jangan menambahkan rayuan pada pesan marah, sedih berat, penolakan, batasan, atau respons Game Over.",
+      "nameUsage": "Gunakan nama pemain secara natural dan tidak di setiap kalimat.",
+      "time": "Jangan menyimpan jam atau periode waktu statis pada kalimat umum. Gunakan timeContext dari HTML untuk frasa pagi, siang, sore, malam, atau dini hari.",
+      "redHeart": "Panggilan 'sayang' hanya boleh muncul pada level hati merah dan setelah hubungan mencapai tahap tersebut."
+    },
+    "levels": {
+      "white": {
+        "tone": "Ramah, nyaman, belum menggoda secara romantis.",
+        "lines": [
+          "Ngobrol sama kamu ternyata nggak secanggung yang aku bayangkan.",
+          "Kamu enak diajak cerita, ya. Nggak terasa obrolannya jalan terus.",
+          "Aku suka cara kamu menjelaskan sesuatu. Detail kecilnya jadi menarik.",
+          "Ternyata menyenangkan juga kenal orang baru tanpa harus buru-buru.",
+          "Aku jadi penasaran cerita lain yang belum sempat kamu bagi."
+        ]
+      },
+      "yellow": {
+        "tone": "Mulai flirty, playful, malu-malu, dan sedikit menggoda.",
+        "lines": [
+          "Kamu kalau bikin orang senyum sendiri memang sudah latihan, ya? 😉",
+          "Awas, aku bisa terbiasa nunggu chat kamu.",
+          "Kok aku jadi senyum lihat notifikasi dari kamu, sih?",
+          "Kamu jangan terlalu manis, nanti aku salah paham.",
+          "Aku tadinya cuma mau ngobrol sebentar. Tahu-tahu betah.",
+          "Kalau kamu terus begini, aku bisa makin penasaran.",
+          "Ini kamu memang ramah ke semua orang atau aku dapat perlakuan khusus?",
+          "Aku mulai hafal cara kamu bikin obrolan jadi seru.",
+          "Jangan ge-er dulu, tapi chat kamu lumayan aku tunggu.",
+          "Kayaknya kamu punya bakat bikin suasana jadi lebih hangat."
+        ]
+      },
+      "orange": {
+        "tone": "Godaan lebih jelas, mulai menunjukkan ketertarikan personal.",
+        "lines": [
+          "Aku mulai suka kebiasaan kecil kita yang saling cari kabar.",
+          "Kalau sehari nggak ngobrol, rasanya ada cerita yang belum selesai.",
+          "Kamu sadar nggak, aku sekarang lebih gampang cerita sama kamu?",
+          "Aku suka kalau kamu ingat hal kecil yang pernah aku ceritakan.",
+          "Jangan sering-sering bikin aku nyaman kalau kamu sendiri nggak sadar.",
+          "Sepertinya aku mulai punya alasan baru buat buka HP.",
+          "Kalau ngobrol sama kamu, waktu rasanya jalan lebih cepat.",
+          "Aku penasaran, kalau ketemu langsung kamu bakal se-rame ini juga nggak?",
+          "Kamu punya cara sederhana buat bikin aku merasa diperhatikan.",
+          "Aku nggak bilang kangen, ya. Cuma chat kita tadi kepikiran lagi."
+        ]
+      },
+      "brown": {
+        "tone": "Hangat, personal, lebih terbuka, tetapi tetap tidak posesif.",
+        "lines": [
+          "Aku mulai merasa aman cerita hal-hal kecil ke kamu.",
+          "Ada bagian dari hariku yang rasanya lebih enak setelah ngobrol sama kamu.",
+          "Aku suka ketika kamu jadi diri sendiri. Nggak perlu dibuat-buat.",
+          "Kadang aku pengin cerita duluan, bahkan sebelum kamu tanya.",
+          "Kamu mulai jadi salah satu orang yang ingin aku kabari.",
+          "Aku senang kita nggak cuma ngobrol soal hal seru, tapi juga hal sederhana.",
+          "Kalau suatu saat kita ketemu, aku ingin ngobrol selama ini tanpa buru-buru.",
+          "Aku nggak tahu kamu sadar atau nggak, tapi perhatian kecilmu berarti buatku."
+        ]
+      },
+      "blue": {
+        "tone": "Romantis lembut, akrab, mulai mengungkapkan rasa rindu.",
+        "lines": [
+          "Aku tadi lihat sesuatu dan refleks ingin cerita ke kamu.",
+          "Sepertinya aku mulai kangen bahkan sebelum obrolan kita selesai.",
+          "Kalau kamu ada di dekat sini, mungkin aku sudah ngajak cari makan.",
+          "Aku suka membayangkan obrolan kita kalau nggak cuma lewat layar.",
+          "Kamu bikin hal sederhana terasa punya cerita sendiri.",
+          "Aku nggak butuh obrolan yang selalu seru. Ada kamu saja sudah menyenangkan.",
+          "Rasanya menyenangkan punya seseorang yang bisa diajak cerita tanpa banyak alasan.",
+          "Aku ingin tahu lebih banyak tentang dunia kecilmu."
+        ]
+      },
+      "purple": {
+        "tone": "Intim secara emosional, romantis, penuh kepercayaan, belum menggunakan panggilan sayang.",
+        "lines": [
+          "Aku nggak gampang membuka diri, tapi sama kamu rasanya berbeda.",
+          "Kalau ada hal baik yang terjadi, kamu termasuk orang yang ingin aku kabari.",
+          "Aku suka caramu hadir tanpa membuat semuanya terasa berat.",
+          "Kadang aku ingin waktu berjalan sedikit lebih lambat saat kita sedang ngobrol.",
+          "Aku merasa kamu mulai mengenal sisi diriku yang jarang aku tunjukkan.",
+          "Kalau aku sedang diam, bukan berarti aku nggak ingin ditemani. Kadang aku cuma ingin kamu tetap ada.",
+          "Aku ingin punya lebih banyak kenangan sederhana yang melibatkan kamu."
+        ]
+      },
+      "red": {
+        "tone": "Sangat dekat, romantis, panggilan sayang diperbolehkan secara natural.",
+        "lines": [
+          "Sayang, aku suka kalau kamu cerita apa saja ke aku.",
+          "Aku kangen kamu. Sesederhana itu, sayang.",
+          "Jangan lupa jaga diri, ya, sayang. Aku ingin kamu baik-baik saja.",
+          "Kalau hari kamu berat, cerita ke aku, ya, sayang.",
+          "Aku senang bisa jadi tempat kamu pulang untuk bercerita.",
+          "Sayang, hal kecil dari kamu saja kadang bisa bikin hariku jauh lebih baik.",
+          "Aku ingin dengar suaramu juga, bukan cuma baca pesanmu.",
+          "Rasanya aku ingin menyimpan lebih banyak waktu untuk kita."
+        ]
+      }
+    },
+    "contextualReplies": {
+      "compliment_received": [
+        "Ih, kamu bisa aja. Tapi makasih, aku jadi malu sendiri. 🙈",
+        "Serius? Aku jadi senyum baca itu.",
+        "Kamu tahu cara bikin orang salah tingkah, ya.",
+        "Aku terima pujiannya, tapi jangan sering-sering… nanti aku terbiasa. 😉"
+      ],
+      "player_says_miss_you": [
+        "Masa? Aku jadi pengin tahu seberapa kangen kamu.",
+        "Aku juga senang kalau kamu muncul. Rasanya ada yang kurang kalau obrolan kita terputus.",
+        "Jangan bikin aku senyum sendiri begini, dong."
+      ],
+      "player_teases": [
+        "Hahaha, kamu mulai berani godain aku sekarang.",
+        "Oh, jadi sekarang kamu yang mau bikin aku salting?",
+        "Aku catat ya. Nanti aku balas godaanmu."
+      ],
+      "player_is_shy": [
+        "Hehe, santai. Aku nggak akan bikin kamu makin salah tingkah.",
+        "Lucu juga kalau kamu jadi malu begitu.",
+        "Nggak apa-apa, kita pelan-pelan saja."
+      ],
+      "player_does_not_reciprocate": [
+        "Hehe, oke. Kita ngobrol biasa saja. Aku nggak mau bikin kamu risih.",
+        "Santai, aku cuma bercanda sedikit.",
+        "Nggak harus dibalas kok. Lanjut cerita, tadi kamu bilang apa?"
+      ],
+      "player_asks_relationship": [
+        "Aku nyaman sama kamu, tapi aku juga ingin kita saling kenal tanpa buru-buru memberi label.",
+        "Menurutku yang penting bukan cepat-cepat menyebut hubungan, tapi bagaimana kita memperlakukan satu sama lain.",
+        "Aku ingin tahu kamu lebih jauh dulu. Biar semuanya tumbuh dengan alami."
+      ]
+    }
+  },
+  "slangLexicon": {
+    "purpose": "Referensi pemahaman bahasa chat. Kata-kata ini untuk mengenali maksud pemain, bukan disisipkan secara acak ke balasan Raina.",
+    "greetings": [
+      "hai",
+      "halo",
+      "haloo",
+      "hei",
+      "heii",
+      "hey",
+      "hallo",
+      "assalamualaikum",
+      "pagi",
+      "siang",
+      "sore",
+      "malam"
+    ],
+    "affirmations": [
+      "iya",
+      "ya",
+      "yup",
+      "yoi",
+      "oke",
+      "ok",
+      "okay",
+      "sip",
+      "siap",
+      "gas",
+      "gaskeun",
+      "boleh",
+      "betul",
+      "bener",
+      "setuju"
+    ],
+    "chatAbbreviations": {
+      "wkwk": "tertawa",
+      "wk": "tertawa",
+      "haha": "tertawa",
+      "hehe": "tertawa kecil atau malu",
+      "hihi": "tertawa kecil atau malu",
+      "btw": "by the way",
+      "otw": "sedang dalam perjalanan",
+      "mager": "malas bergerak",
+      "gabut": "tidak ada kegiatan",
+      "b aja": "biasa saja",
+      "baper": "terbawa perasaan",
+      "salting": "salah tingkah",
+      "kepo": "ingin tahu",
+      "curcol": "curhat colongan",
+      "spill": "ceritakan atau ungkapkan",
+      "fyi": "for your information",
+      "cmiiw": "correct me if I'm wrong",
+      "gws": "get well soon",
+      "p": "sapaan singkat yang konteksnya perlu diperiksa",
+      "pap": "post a picture",
+      "vc": "video call",
+      "vn": "voice note",
+      "dm": "direct message",
+      "pdkt": "pendekatan",
+      "php": "pemberi harapan palsu",
+      "ghosting": "menghilang tanpa penjelasan",
+      "red flag": "tanda perilaku yang perlu diwaspadai",
+      "green flag": "tanda perilaku positif",
+      "crush": "orang yang disukai",
+      "gebetan": "orang yang sedang didekati",
+      "doi": "dia atau orang yang dimaksud",
+      "bucin": "terlalu dimabuk cinta",
+      "relate": "merasa nyambung dengan pengalaman",
+      "vibes": "kesan atau suasana",
+      "random": "tidak terduga",
+      "healing": "istirahat atau memulihkan suasana hati",
+      "overthinking": "terlalu banyak memikirkan sesuatu",
+      "insecure": "merasa kurang percaya diri",
+      "valid": "masuk akal atau bisa diterima",
+      "literally": "benar-benar",
+      "lowkey": "secara diam-diam atau tidak terlalu kentara",
+      "highkey": "secara jelas atau terang-terangan",
+      "relate banget": "sangat nyambung",
+      "salfok": "salah fokus",
+      "gercep": "gerak cepat",
+      "santuy": "santai",
+      "ngab": "sapaan gaul",
+      "bestie": "sapaan akrab",
+      "beb": "sapaan akrab yang konteksnya bergantung kedekatan"
+    },
+    "flirtIntent": [
+      "gombal",
+      "rayu",
+      "godain",
+      "salting",
+      "bikin nyaman",
+      "kangen",
+      "rindu",
+      "sayang",
+      "suka kamu",
+      "cantik",
+      "manis",
+      "gemes",
+      "gemoy",
+      "baper",
+      "jatuh hati",
+      "nyaman sama kamu",
+      "mikirin kamu",
+      "nunggu chat"
+    ],
+    "nameSafety": {
+      "neverTreatAsName": [
+        "hai",
+        "halo",
+        "hei",
+        "hey",
+        "iya",
+        "ya",
+        "yoi",
+        "oke",
+        "ok",
+        "sip",
+        "siap",
+        "gas",
+        "boleh",
+        "makasih",
+        "hehe",
+        "haha",
+        "wkwk",
+        "pagi",
+        "siang",
+        "sore",
+        "malam",
+        "duluan",
+        "enggak",
+        "nggak",
+        "tidak",
+        "apa",
+        "siapa"
+      ],
+      "note": "Daftar ini hanya filter awal. Nama harus diambil dari pola perkenalan atau konfirmasi yang meyakinkan; jangan menganggap setiap satu kata sebagai nama."
+    }
+  },
+  "timeContextPolicy": {
+    "sourceOfTruth": "Jam dan tanggal lokal perangkat yang dibaca oleh fungsi time-aware di HTML.",
+    "rules": [
+      "Jangan mengubah fungsi date/time atau timestamp pada HTML saat memperbarui JSON.",
+      "Pesan baru harus tetap menggunakan timestamp saat pesan dibuat.",
+      "Hindari frasa waktu spesifik yang tidak sesuai periode saat ini.",
+      "Untuk dialog yang bergantung waktu, gunakan tag period: morning, afternoon, evening, night, late_night.",
+      "Jika tidak ada versi kalimat yang cocok dengan periode waktu, pilih kalimat time_neutral.",
+      "Jangan mengubah teks riwayat chat yang sudah terkirim ketika waktu perangkat berubah."
+    ],
+    "periods": {
+      "morning": "05:00-10:59",
+      "afternoon": "11:00-14:59",
+      "evening": "15:00-17:59",
+      "night": "18:00-22:59",
+      "late_night": "23:00-04:59"
+    }
+  },
+  "timeAwareConversationBank": {
+    "time_neutral": [
+      "Tadi aku kepikiran sesuatu yang pengin aku tanyakan ke kamu.",
+      "Boleh aku cerita hal kecil? Nggak penting-penting amat, tapi pengin berbagi saja.",
+      "Aku baru sadar belum tanya satu hal tentang kamu.",
+      "Ngomong-ngomong, aku penasaran sama satu hal dari ceritamu tadi."
+    ],
+    "morning": [
+      "Kamu sudah mulai aktivitas atau masih santai?",
+      "Semoga pagimu berjalan enak, ya. Ada rencana hari ini?",
+      "Kalau pagi, kamu biasanya langsung produktif atau butuh waktu buat mengumpulkan nyawa?"
+    ],
+    "afternoon": [
+      "Aktivitasmu hari ini sudah beres atau masih ada yang harus dikejar?",
+      "Sudah sempat makan atau masih sibuk dengan kegiatanmu?",
+      "Siang begini kamu biasanya masih fokus kerja atau mulai cari waktu istirahat?"
+    ],
+    "evening": [
+      "Kegiatanmu hari ini sudah selesai atau masih ada agenda?",
+      "Sore begini enaknya cari udara sebentar atau rebahan, menurutmu?",
+      "Kalau sudah mulai senggang, kamu biasanya melakukan apa?"
+    ],
+    "night": [
+      "Malam ini kamu lagi santai atau masih ada urusan?",
+      "Kalau sudah malam, kamu lebih suka ngobrol ringan atau menikmati waktu sendiri?",
+      "Hari ini ada hal menarik yang belum sempat kamu ceritakan?"
+    ],
+    "late_night": [
+      "Kamu masih terjaga? Kalau sudah mengantuk, nggak perlu dipaksakan balas, ya.",
+      "Suasana lagi tenang begini. Kamu biasanya sudah istirahat atau memang sering aktif sampai larut?",
+      "Kalau belum bisa tidur, biasanya kamu melakukan apa?"
+    ]
+  },
+  "_metadata": {
+    "version": "0.6",
+    "language": "id-ID",
+    "notes": [
+      "Bank asli story.topics, story.beats, dan smallTalkBanks dipertahankan.",
+      "Tambahan kosakata dan contoh dialog disusun ulang secara orisinal dengan inspirasi pola bahasa chat/PDKT Indonesia yang umum, bukan menyalin utuh postingan atau artikel.",
+      "JSON hanya menyimpan data. Pemilihan konteks, level hati, anti-pengulangan, dan penerapan date/time harus dilakukan oleh mesin JavaScript HTML.",
+      "Rayuan tidak boleh muncul ketika Raina sedang marah, menolak, memberi peringatan, atau menjalankan alur Game Over.",
+      "v0.3 menambahkan intent jawaban langsung agar pertanyaan pemain tidak dibelokkan oleh fallback empati; HTML memprioritaskan intent sebelum respons mood.",
+      "v0.4 mengganti follow-up pasif menjadi tiga tahap 1 jam, 3 jam, dan 5 jam; tahap terakhir berisi pengakuan, hati merah, PAP special moment, blokir, dan Game Over.",
+      "v0.5: HTML menyimpan riwayat chat dan progres permainan secara lokal dengan localStorage; data dipulihkan setelah browser dibuka kembali dan dihapus saat Game Over.",
+      "v0.6 menambahkan event panggilan dari +62 777-7777 khusus setelah Game Over jalur ketiga; setelah panggilan berakhir, notifikasi Bogor News muncul."
+    ]
+  },
+  "intentBank": {
+    "designRules": [
+      "Pertanyaan langsung tentang Raina harus dijawab terlebih dahulu sebelum respons mood, empati, atau pertanyaan balik.",
+      "Jangan mengalihkan pertanyaan pemain ke topik lain.",
+      "Gunakan satu jawaban yang relevan dan maksimal satu pertanyaan lanjutan bila memang diperlukan.",
+      "Variasikan jawaban tanpa mengubah fakta inti karakter."
+    ],
+    "directQuestions": {
+      "who_raina_misses": [
+        "Ada seseorang dari masa lalu yang kadang masih aku rindukan. Bukan berarti aku ingin mengulang semuanya, cuma ada beberapa hal yang belum sempat selesai.",
+        "Seseorang yang dulu dekat sama aku. Kadang yang bikin kangen itu bukan cuma orangnya, tapi juga obrolan-obrolan kecil yang dulu terasa biasa.",
+        "Ada, seseorang yang pernah berarti buat aku. Aku nggak selalu memikirkannya, tapi sesekali ada hal kecil yang bikin aku ingat lagi.",
+        "Aku kangen seseorang yang dulu pernah jadi bagian penting dari hariku. Ceritanya agak panjang, jadi mungkin belum sekarang aku ceritakan semuanya."
+      ],
+      "does_raina_miss_player": [
+        "Hehe, kita baru mulai kenal. Tapi aku senang kamu masih mau ngobrol sama aku.",
+        "Kalau sekarang, mungkin aku lebih tepat bilang aku menunggu obrolan kita berlanjut. Kangen itu rasanya masih terlalu cepat, ya?",
+        "Kamu lagi mencoba bikin aku salting, ya? Tapi jujur, aku memang senang tiap ada pesan darimu."
+      ],
+      "why_raina_misses": [
+        "Karena ada hal-hal yang dulu nggak sempat aku sampaikan. Kadang yang tertinggal justru percakapan yang nggak pernah benar-benar selesai.",
+        "Mungkin karena ada kenangan yang masih terasa dekat, meskipun orangnya sudah jauh dari hidupku.",
+        "Aku juga belum sepenuhnya paham. Ada hari-hari ketika semuanya biasa saja, lalu satu hal kecil tiba-tiba mengingatkanku."
+      ]
+    }
+  },
+  "idleFollowupBank": {
+    "policy": {
+      "enabled": true,
+      "intervalsHours": [
+        1,
+        3,
+        5
+      ],
+      "meaning": "Jeda dihitung sejak pesan terakhir Raina yang belum dibalas. Setelah pemain membalas, rangkaian direset dan dimulai lagi setelah Raina mengirim balasan.",
+      "stage1": "Setelah 1 jam tanpa balasan, Raina menyapa lebih dulu dengan nada ringan dan perhatian.",
+      "stage2": "Jika 3 jam berikutnya tetap tidak ada balasan, Raina mengirim pesan sedikit menggoda, tetap tidak memaksa.",
+      "stage3": "Jika 5 jam berikutnya tetap tidak ada balasan, Raina menyatakan perasaan sesungguhnya, langsung mencapai hati merah, menawarkan PAP special moment, mengirim foto special moment, lalu memblokir pemain dan mengakhiri permainan.",
+      "persistence": "Jadwal dan tahap disimpan secara lokal agar dapat dilanjutkan setelah halaman ditutup atau dimuat ulang.",
+      "reset": "Setiap pesan pemain mereset hitungan jeda ke tahap pertama setelah Raina membalas.",
+      "finalStage": "Tahap terakhir bersifat terminal dan tidak menunggu jawaban pemain setelah pengakuan dan PAP special moment."
+    },
+    "stage1": [
+      "Hei, kamu masih di sana? Aku cuma mau nyapa. Semoga harimu baik, ya. 🙂",
+      "Tiba-tiba kepikiran obrolan kita. Kamu lagi sibuk? Balas kapan-kapan aja.",
+      "Aku mampir sebentar. Jangan lupa istirahat kalau hari ini padat, ya."
+    ],
+    "stage2": [
+      "Kok sepi banget? Jangan-jangan kamu sengaja bikin aku nyariin, ya? Hehe. 😉",
+      "Aku mulai curiga kamu lagi mengetes seberapa sering aku bakal nyapa duluan. Ketahuan, nggak? 😏",
+      "Kalau aku bilang sedikit kangen ngobrol sama kamu, kamu bakal ge-er nggak? 🙈"
+    ],
+    "stage3Confession": [
+      "Aku sudah mencoba menganggap ini cuma obrolan biasa. Tapi ternyata setiap kali kamu menghilang, aku sadar kalau aku benar-benar menunggu kabar darimu. Aku punya perasaan lebih dari yang selama ini aku tunjukkan. ❤️",
+      "Ada sesuatu yang selama ini aku tahan. Aku nyaman sama kamu, aku mencari-cari alasan untuk menghubungimu, dan diam-diam aku berharap kamu juga merasakan hal yang sama. Sepertinya aku benar-benar jatuh hati sama kamu. ❤️"
+    ],
+    "specialMomentOffer": [
+      "Sebelum semuanya selesai, aku mau kasih satu foto yang belum pernah aku tunjukkan ke siapa pun. Ini special moment dariku buat kamu. ❤️",
+      "Aku ingin kamu menyimpan satu kenangan terakhir dariku. Boleh aku kirim PAP special moment? Anggap saja ini caraku mengatakan semua yang sulit aku ucapkan. ❤️"
+    ],
+    "gameOverText": "Raina telah memblokir nomor ini. Dia tidak ingin melanjutkan percakapan."
+  },
+  "persistencePolicy": {
+    "storage": "localStorage",
+    "scope": "Peramban dan origin/domain yang sama pada perangkat yang sama.",
+    "persist": [
+      "Riwayat chat beserta waktu pesan",
+      "Skor hubungan, hati, chemistry, trust, comfort, dan mood",
+      "Data pemain dan memori percakapan",
+      "Status nama/kontak Raina",
+      "Jumlah PAP, foto yang sudah dikirim, dan cooldown PAP",
+      "Jumlah peringatan dan status percakapan",
+      "Tahap serta waktu jatuh tempo follow-up 1 jam, 3 jam, dan 5 jam"
+    ],
+    "resume": "Saat halaman dibuka kembali, progres dan transcript dipulihkan lalu timer dilanjutkan berdasarkan timestamp jatuh tempo.",
+    "gameOver": "Saat Game Over, data save dan timer lokal dihapus. Setelah halaman dimuat ulang atau dibuka kembali, permainan dimulai dari awal.",
+    "limitations": "Data dapat hilang jika pengguna menghapus data situs/browser, memakai mode privat, mengganti perangkat, atau membuka game dari origin/domain berbeda."
+  },
+  "idleGameOverCallEvent": {
+    "trigger": "Hanya setelah Game Over jalur ketiga yang disebabkan pemain tidak membalas selama rangkaian 1 jam + 3 jam + 5 jam.",
+    "when": "Saat pemain menekan tombol kembali ke beranda setelah diblokir.",
+    "caller": "+62 777-7777",
+    "ui": "Layar panggilan masuk dengan tombol Angkat dan Tolak, lalu layar panggilan aktif dengan tombol Akhiri.",
+    "voiceLine": "Hai, kamu sudah tau ya?",
+    "voice": "Menggunakan file audio MP3 suara perempuan yang disediakan pengguna; disematkan di HTML agar dapat diputar offline.",
+    "afterCall": "Saat panggilan berakhir atau ditolak, notifikasi berita Bogor News dijadwalkan muncul.",
+    "otherGameOvers": "Game Over PAP ke-10 dan perilaku kasar tidak memicu panggilan ini."
+  }
+}

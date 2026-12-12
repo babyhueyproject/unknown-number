@@ -2398,7 +2398,9 @@ if(unlockAudio()){
   notificationPending=false;notificationPlayed=true;playNotification();
 }
 setTimeout(()=>{if(!chatOpened)enterChat();},2400);
-restoreGame();
+const restoredGame=restoreGame();
+// If a previous session was restored, do not leave the splash screen visible.
+if(restoredGame && chatOpened) showScreen("conversation");
 
 $("#chatForm").addEventListener("submit",e=>{
   e.preventDefault();armAudioUnlock();

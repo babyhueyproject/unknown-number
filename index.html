@@ -544,7 +544,7 @@ function armAudioUnlock(){
 const CHARACTER_AVATAR="assets/photos/00_profile.jpg";
 const CHARACTER_AVATAR_FULL="assets/photos/00_profile_full.jpg";
 const SAVE_KEY="salahSambungGameSave_v1";
-const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,relationshipLastPlayerAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
+const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,relationshipLastPlayerAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",awaitingPlayerName:false,revealed:new Set()};
 const bankData=await (await fetch("./Bank.json")).json();
 const CHARACTER_PHOTOS=(bankData.photoFiles||[]).map(name=>"assets/photos/"+name); const SPECIAL_PHOTO_INDEX=CHARACTER_PHOTOS.length-1;
 const photoStamps=[];
@@ -931,34 +931,38 @@ function respondCore(text){
     endAfterRudeMessages();
     return "__BLOCKED__";
   }
-  const {ws,topics}=learn(text);
-  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum").split(/\s+/));
+  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum pap foto selfie selfi pp gambar potret dong boleh kirim minta lihat liat").split(/\\s+/));
   (slangLexicon.nameSafety?.neverTreatAsName||[]).forEach(word=>nameStopWords.add(norm(word)));
   const nameCandidates = [];
-  const namePattern = /(?:nama aku|nama saya|namaku|nam saya|aku bernama|saya bernama|panggil aku|panggil saya|gue namanya|gw namanya|aku namanya|saya namanya|\baku|\bsaya|\bgue|\bgua|\bgw)\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,})/gi;
-  let nameHit;
-  while((nameHit=namePattern.exec(text))!==null){
-    const candidate=nameHit[1];
-    if(!nameStopWords.has(norm(candidate)))nameCandidates.push(candidate);
-  }
-  if(!state.playerName && !characterNamed){
-    // Nama satu kata tetap boleh dikenali meskipun pemain baru menjawab setelah beberapa turn.
-    // Kata umum, permintaan foto, dan istilah chat tidak boleh dianggap sebagai nama.
-    ["pap","foto","selfie","selfi","pp","gambar","potret","dong","boleh","kirim","minta","lihat","liat"].forEach(word=>nameStopWords.add(word));
-    const standalone=text.trim().match(/^([A-ZÀ-Ý][a-zà-ÿ'-]{2,})[.! ]*$/);
+  const namePattern = /(?:nama aku|nama saya|namaku|nam saya|aku bernama|saya bernama|panggil aku|panggil saya|gue namanya|gw namanya|aku namanya|saya namanya)\\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,})/i;
+  const nameHit=text.match(namePattern);
+  if(nameHit && !nameStopWords.has(norm(nameHit[1])))nameCandidates.push(nameHit[1]);
+  // Setelah Raina meminta nama, terima nama tunggal dengan huruf kecil maupun kapital.
+  if(!characterNamed && (state.awaitingPlayerName || !state.playerName)){
+    const standalone=text.trim().match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{1,})[.! ]*$/);
     if(standalone && !nameStopWords.has(norm(standalone[1])))nameCandidates.push(standalone[1]);
   }
-  const nameMatch=nameCandidates.length? [null,nameCandidates[nameCandidates.length-1]]:null;
+  if(!characterNamed && state.playerName && !nameCandidates.length && state.awaitingPlayerName &&
+     !nameStopWords.has(norm(state.playerName)))nameCandidates.push(state.playerName);
+  const nameMatch=nameCandidates.length?[null,nameCandidates[nameCandidates.length-1]]:null;
   if(!characterNamed && nameMatch){
-    const playerName=nameMatch[1];
-    revealCharacterProfile();
+    const playerName=nameMatch[1].charAt(0).toLocaleUpperCase("id-ID")+nameMatch[1].slice(1);
     state.playerName=playerName;
+    state.awaitingPlayerName=false;
+    revealCharacterProfile();
     rainaKnown=true;
+    const {ws,topics}=learn(text);
     updateContactIdentity();
     return pick(["Hai "+playerName+"! Aku Raina. Senang akhirnya kenalan juga. 😊","Ohh, "+playerName+" ya. Aku Raina. Aku panggil kamu begitu, ya. 😉","Oke, "+playerName+"! Aku Raina. Sekarang kita nggak asing-asing amat, hehe."],"save-name")+" "+askNextPlayerDiscovery();
   }
+  if(!characterNamed && /\\b(kenalan|perkenalan|berkenalan)\\b/i.test(norm(text))){
+    state.awaitingPlayerName=true;
+    learn(text);
+    return "Boleh, kenalan dulu. Aku Raina. Kalau kamu siapa? 😊";
+  }
+  const {ws,topics}=learn(text);
   if(wantsPhoto(text)){
-    if(!characterNamed)return "Eits, kenalan dulu dong. Kamu siapa? 😄";
+    if(!characterNamed){state.awaitingPlayerName=true;return "Eits, kenalan dulu dong. Aku Raina. Kamu siapa? 😄";}
     if(papCount===0){
       if(!rainaKnown||!characterNamed)
         return "Hehe, kenalan dulu yang benar, dong. Aku sudah tahu kamu siapa, tapi kamu juga harus kenal aku dulu. 😊";
@@ -1313,7 +1317,7 @@ function restoreGame() {
   if (!saved || saved.version!==1 || !saved.state) return false;
   try {
     const s=saved.state;
-    Object.assign(state,s.state||s);
+    Object.assign(state,s.state||s);\n    if(typeof state.awaitingPlayerName!=="boolean")state.awaitingPlayerName=false;
     // Save versi lama memakai elapsed wall-clock; jangan wariskan waktu offline sebagai progres love.
     if(!Number.isFinite(state.relationshipActiveMs))state.relationshipActiveMs=0;
     if(!Number.isFinite(state.relationshipLastPlayerAt))state.relationshipLastPlayerAt=0;
@@ -1643,7 +1647,7 @@ $("#profileAvatar").style.cursor="pointer";
 $("#closeViewer").addEventListener("click",closePhoto);
 $("#photoViewer").addEventListener("click",e=>{if(e.target.id==="photoViewer")closePhoto();});
 
-})().catch(err=>{console.error('SALAH SAMBUNG init error:',err);const notice=document.createElement('div');notice.style.cssText='position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;padding:14px 16px;border:1px solid #54739a;border-radius:14px;background:rgba(9,24,46,.96);color:#f3f7ff;font:14px/1.5 system-ui,sans-serif;box-shadow:0 8px 28px #0008';notice.textContent='Game gagal dimuat. Muat ulang halaman atau periksa koneksi dan file Bank.json.';document.body.appendChild(notice);});</script>
+})().catch(err=>{console.error('SALAH SAMBUNG init error:',err);document.body.innerHTML='<div style="padding:24px;color:white;background:#081426;font:16px sans-serif">Gagal memuat Bank.json. Pastikan folder proyek di-host melalui server atau GitHub Pages.</div>';});</script>
 
 </body>
 </html>

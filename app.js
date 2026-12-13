@@ -473,6 +473,9 @@ function respondCore(text){
     endAfterRudeMessages();
     return "__BLOCKED__";
   }
+  // Setelah teguran pertama atau kedua, pesan non-kasar kembali mengikuti
+  // jalur percakapan normal. rudeCount tetap tersimpan dan hanya bertambah
+  // ketika rudePattern mendeteksi pesan kasar berikutnya.
   const {ws,topics}=learn(text);
   const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sedang sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum").split(/\s+/));
   (slangLexicon.nameSafety?.neverTreatAsName||[]).forEach(word=>nameStopWords.add(norm(word)));

@@ -1,8 +1,8 @@
-# SALAH SAMBUNG — v0.8.5
+# SALAH SAMBUNG — v0.8.6
 
 Game cerita interaktif berbasis web dari Baby Huey Project. Project ini menggunakan struktur folder dan harus dijalankan melalui hosting/server statis; bukan dengan membuka `index.html` langsung menggunakan `file://`.
 
-## Ringkasan v0.8.5
+## Ringkasan v0.8.6
 
 v0.8.3 melanjutkan perbaikan v0.8.2 dan menambahkan halaman maintenance serta fallback untuk error JavaScript saat runtime.
 
@@ -13,8 +13,8 @@ v0.8.3 melanjutkan perbaikan v0.8.2 dan menambahkan halaman maintenance serta fa
 - **Love leveling aktif:** progres hubungan bertambah berdasarkan interaksi pemain. Timer aktif maksimal 5 menit setelah pesan pemain terakhir, lalu berhenti sampai pemain mengirim pesan lagi. Pesan otomatis Raina tidak dihitung sebagai aktivitas pemain.
 - **Sistem panggilan:** tombol loudspeaker mengatur gain audio panggilan game ke 100%, bukan mengubah volume sistem HP/komputer. Mode normal menggunakan gain 75%.
 - **Alur teguran dan blokir:** mempertahankan alur peringatan atas kata-kata kasar, pesan terakhir Raina sebelum pemblokiran, serta pencegahan pesan masuk setelah pemain diblokir.
-- **Maintenance page:** tampilan maintenance Raina 9:16 terintegrasi langsung di `index.html` sebagai fallback internal. Tidak ada halaman `maintenance.html` terpisah dan tidak perlu file gambar maintenance eksternal.
-- **Error fallback:** `index.html` menangani JavaScript runtime error, unhandled promise rejection, kegagalan inisialisasi, serta startup timeout 12 detik. Jika inisialisasi atau pemuatan `Bank.json` tidak selesai, splash digantikan oleh tampilan maintenance.
+
+- **Penanganan gagal inisialisasi:** jika pemuatan atau pembacaan `Bank.json` gagal, game menampilkan notifikasi singkat agar pemain dapat memuat ulang dan memeriksa file. Tidak ada layar maintenance atau watchdog yang mengganti tampilan game.
 
 ## Struktur project
 
@@ -38,7 +38,7 @@ v0.8.3 melanjutkan perbaikan v0.8.2 dan menambahkan halaman maintenance serta fa
 4. Commit dan push perubahan.
 5. Buka URL hosting untuk menjalankan game.
 
-Halaman maintenance bukan halaman terpisah. Tampilan tersebut muncul otomatis dari dalam `index.html` ketika fallback error atau startup watchdog aktif.
+Tidak ada halaman maintenance pada versi ini. Jika game gagal dimuat, periksa error pada browser console dan pastikan `Bank.json` dapat diakses.
 
 ## Batas penanganan error
 
@@ -86,21 +86,10 @@ Ketika menambahkan foto:
 
 ## Riwayat versi
 
-### v0.8.5 — Integrated maintenance screen
-- Menghapus `maintenance.html` standalone dan salinan gambar maintenance eksternal.
-- Mempertahankan tampilan maintenance sebagai layar internal yang dirender oleh `index.html` saat fallback aktif.
-- Memperbarui README agar sesuai dengan struktur deployment terbaru.
-
-### v0.8.4 — Splash startup watchdog
-- Menambahkan watchdog 12 detik untuk mendeteksi splash yang tidak selesai karena inisialisasi tertahan.
-- Mengarahkan kegagalan inisialisasi (termasuk kegagalan fetch/parse `Bank.json`) ke halaman maintenance.
-- Menandai aplikasi siap setelah inisialisasi dan pemasangan event listener selesai.
-
-### v0.8.3 — Maintenance fallback
-- Menambahkan `maintenance.html` sebagai halaman maintenance mandiri.
-- Menambahkan gambar Raina di `assets/maintenance/`.
-- Menambahkan fallback pada `index.html` untuk JavaScript runtime error dan unhandled promise rejection.
-- Memperbarui dokumentasi project sesuai struktur dan fitur v0.8.3.
+### v0.8.6 — Maintenance screen removed
+- Menghapus tampilan maintenance internal dan startup watchdog dari `index.html`.
+- Menghapus pengalihan error runtime ke halaman maintenance.
+- Kegagalan inisialisasi menampilkan notifikasi ringkas, tanpa mengganti seluruh UI.
 
 ### v0.8.2 — Player name recognition
 - Memperbaiki pengenalan nama pemain satu kata agar tidak dibatasi hanya pada beberapa turn awal.

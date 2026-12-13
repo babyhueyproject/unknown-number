@@ -930,7 +930,7 @@ function respondCore(text){
     endAfterRudeMessages();
     return "__BLOCKED__";
   }
-  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum pap foto selfie selfi pp gambar potret dong boleh kirim minta lihat liat").split(/\s+/));
+  const nameStopWords = new Set(("duluan dulu dong deh aja juga lagi sedang masih sudah belum baru bukan bukanlah siapa apa kapan dimana kemana kenapa bagaimana begini begitu gini gitu tadi sekarang nanti besok kemarin tadiannya biasanya kalau kalo karena supaya agar biar mau ingin boleh bisa harus sibuk santai tidur bangun kerja kuliah sekolah main makan minum suka hobi senang suka tinggal berasal lahir umur usia tahun tinggalnya bekerja bekerja sedang belajar kuliah sekolah punya memiliki suka sukaan gemar cari mencari lihat melihat dengar mendengar nonton menonton main bermain pergi datang pulang istirahat rebahan capek lelah lapar haus namanya bernama dipanggil dipanggilnya aku saya gue gua gw kamu lo lu dia kita kami mereka teman temen orang anak cowok cewek laki perempuan hai halo hallo hello hey heyy hi helo hei iya ya yoi oke ok okay sip siap tentu benar betul makasih terima kasih thanks thankyou hehe haha wkwk hahaha amin semoga mungkin kayaknya sepertinya nggak enggak ga tidak iyaudah yaudah gpp gapapa maaf sorry permisi assalamualaikum pap foto selfie selfi pp gambar potret dong boleh kirim minta lihat liat di ke dari pada yang dan atau tapi kalau kalo tuh si lah nih banget aja deh kok kan").split(/\s+/));
   (slangLexicon.nameSafety?.neverTreatAsName||[]).forEach(word=>nameStopWords.add(norm(word)));
 
   // Format-agnostic name parser: no Indonesian name dictionary is required.
@@ -957,8 +957,12 @@ function respondCore(text){
     const match = text.trim().match(pattern);
     if(match){
       const raw = cleanName(match[1]);
-      const firstWord = norm(raw).split(" ")[0] || "";
-      if(raw && !nameStopWords.has(firstWord)){
+      const parts = raw.split(" ").filter(Boolean);
+      const normalizedParts = norm(raw).split(" ").filter(Boolean);
+      const looksLikeName = parts.length > 0 && parts.length <= 4 &&
+        parts.every(part => /^[\p{L}][\p{L}'’-]*$/u.test(part)) &&
+        normalizedParts.every(part => !nameStopWords.has(part));
+      if(looksLikeName){
         candidate = raw;
         break;
       }
@@ -970,10 +974,10 @@ function respondCore(text){
   if(!candidate && !characterNamed && (state.awaitingPlayerName || !state.playerName)){
     const bare = cleanName(text);
     const parts = bare.split(" ").filter(Boolean);
-    const firstWord = norm(parts[0] || "");
-    const looksLikeName = parts.length > 0 &&
+    const normalizedParts = norm(bare).split(" ").filter(Boolean);
+    const looksLikeName = parts.length > 0 && parts.length <= 4 &&
       parts.every(part => /^[\p{L}][\p{L}'’-]*$/u.test(part)) &&
-      !nameStopWords.has(firstWord);
+      normalizedParts.every(part => !nameStopWords.has(part));
     if(looksLikeName) candidate = bare;
   }
 
@@ -1004,7 +1008,7 @@ function respondCore(text){
       return "Hai "+playerName+"! Aku Raina. Senang akhirnya kenalan juga. 😊 Kalau lagi punya waktu luang, biasanya kamu suka ngapain?";
     }
   }
-  if(!characterNamed && /\\b(kenalan|perkenalan|berkenalan)\\b/i.test(norm(text))){
+  if(!characterNamed && /\b(kenalan|perkenalan|berkenalan)\b/i.test(norm(text))){
     state.awaitingPlayerName=true;
     learn(text);
     return "Boleh, kenalan dulu. Aku Raina. Kalau kamu siapa? 😊";
@@ -1683,15 +1687,29 @@ $("#chatForm").addEventListener("submit",e=>{
   // A little breathing room before the character replies; longer messages take slightly longer to read.
   const delay=Math.min(3200,1100+Math.min(v.length*18,1900)+Math.random()*450);
   setTimeout(()=>{
+    let replyStage="show typing indicator";
     try {
       showTyping(false);
+      replyStage="generate character response";
       const answer=respond(v);
-      if(answer!=="__PHOTO_SENT__" && answer!=="__BLOCKED__" && !blocked)addMessage(answer,"in");
-      if(typeof saveGame==="function" && !blocked) saveGame();
+      if(answer!=="__PHOTO_SENT__" && answer!=="__BLOCKED__" && !blocked){
+        replyStage="render character response";
+        addMessage(answer,"in");
+      }
+      if(typeof saveGame==="function" && !blocked){
+        replyStage="save game state";
+        saveGame();
+      }
     } catch(replyError) {
-      console.error("SALAH SAMBUNG reply pipeline error:",replyError);
-      if(!blocked)addMessage("Maaf, tadi pesanku sempat bermasalah. Coba kirim lagi, ya.", "in");
-      if(typeof saveGame==="function" && !blocked) saveGame();
+      console.error("SALAH SAMBUNG reply pipeline error | stage:",replyStage,"| name:",replyError?.name,"| message:",replyError?.message,"| stack:",replyError?.stack||replyError);
+      if(!blocked){
+        try { addMessage("Maaf, tadi pesanku sempat bermasalah. Coba kirim lagi, ya.", "in"); }
+        catch(renderError){ console.error("SALAH SAMBUNG fallback render error:",renderError); }
+      }
+      if(typeof saveGame==="function" && !blocked){
+        try { saveGame(); }
+        catch(saveError){ console.error("SALAH SAMBUNG recovery save error:",saveError); }
+      }
     }
   },delay);
 });

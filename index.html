@@ -1317,7 +1317,8 @@ function restoreGame() {
   if (!saved || saved.version!==1 || !saved.state) return false;
   try {
     const s=saved.state;
-    Object.assign(state,s.state||s);\n    if(typeof state.awaitingPlayerName!=="boolean")state.awaitingPlayerName=false;
+    Object.assign(state,s.state||s);
+    if(typeof state.awaitingPlayerName!=="boolean")state.awaitingPlayerName=false;
     // Save versi lama memakai elapsed wall-clock; jangan wariskan waktu offline sebagai progres love.
     if(!Number.isFinite(state.relationshipActiveMs))state.relationshipActiveMs=0;
     if(!Number.isFinite(state.relationshipLastPlayerAt))state.relationshipLastPlayerAt=0;

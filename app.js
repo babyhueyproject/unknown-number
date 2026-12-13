@@ -79,7 +79,7 @@ const CHARACTER_AVATAR="assets/photos/00_profile.jpg";
 const CHARACTER_AVATAR_FULL="assets/photos/00_profile_full.jpg";
 const SAVE_KEY="salahSambungGameSave_v1";
 const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,lastPlayerActivityAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
-const bankData=await (await fetch("./Bank.json")).json();
+const bankData=await (await fetch("./bank.json")).json();
 const CHARACTER_PHOTOS=(bankData.photoFiles||[]).map(name=>"assets/photos/"+name); const SPECIAL_PHOTO_INDEX=CHARACTER_PHOTOS.length-1;
 const photoStamps=[];
 const PHOTO_CAPTIONS=bankData.photoCaptions||[];

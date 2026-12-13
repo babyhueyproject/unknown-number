@@ -1594,14 +1594,14 @@
       "v0.4 mengganti follow-up pasif menjadi tiga tahap 1 jam, 3 jam, dan 5 jam; tahap terakhir berisi pengakuan, hati merah, PAP special moment, blokir, dan Game Over.",
       "v0.5: HTML menyimpan riwayat chat dan progres permainan secara lokal dengan localStorage; data dipulihkan setelah browser dibuka kembali dan dihapus saat Game Over.",
       "v0.6 menambahkan event panggilan dari +62 777-7777 khusus setelah Game Over jalur ketiga; setelah panggilan berakhir, notifikasi Bogor News muncul.",
-      "v0.7: progres hati berbasis waktu sekitar 15 menit per level; bank percakapan bertambah per level; aturan PAP bertingkat; special moment blur sampai diklik; foto/audio dipisah menjadi aset folder dan Bank.json eksternal.",
+      "v0.7: progres hati berbasis waktu sekitar 15 menit per level; bank percakapan bertambah per level; aturan PAP bertingkat; special moment blur sampai diklik; foto/audio dipisah menjadi aset folder dan bank.json eksternal.",
       "v0.7.1: restore profile/contact identity after browser reload; hide explicit PAP cooldown rules from chat by using natural character dialogue; add a final emotional Raina message on the third rude exchange.",
       "v0.7.2: prevent any incoming Raina messages after blocking; ensure the final angry message is delivered before the block notice and suppress the submit handler's post-block reply; cancel idle follow-up timers on rude-route Game Over.",
       "v0.8.0: Pengembangan menyeluruh seluruh kategori dialog (story.topics, smallTalkBanks, acquaintanceBank, flirtBank, levelProgressionBank, timeAwareConversationBank, intentBank, idleFollowupBank) dengan menjaga penuh kompatibilitas skema JavaScript.",
       "Expanded dialogue arrays merged with v0.7.3 baseline; original policy, story beats, photo mapping, and persistence configuration preserved."
     ],
     "photoFolderRules": [
-      "Foto karakter berada di assets/photos/ dan didaftarkan berurutan pada photoFiles di Bank.json.",
+      "Foto karakter berada di assets/photos/ dan didaftarkan berurutan pada photoFiles di bank.json.",
       "Tambahkan foto normal baru dengan nama berurutan seperti 10_pagi.jpg, 11_siang.jpg; sisipkan nama file dan caption pada posisi sebelum 99_special-moment.jpg.",
       "99_special-moment.jpg selalu menjadi foto spesial terakhir; jangan pindahkan posisinya dari akhir photoFiles."
     ]

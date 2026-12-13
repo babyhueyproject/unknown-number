@@ -586,13 +586,14 @@ function respondCore(text){
   return pick(["Oh begitu. Aku baru tahu sudut pandang itu.","Hehe, masuk akal juga. Aku suka dengar cerita orang, apalagi kalau mereka punya pengalaman sendiri.","Kita ternyata sudah ngobrol lumayan jauh untuk dua orang yang awalnya salah sambung.","Aku senang obrolannya mengalir begini. Nggak terasa canggung seperti tadi.","Menarik juga. Aku jadi punya gambaran sedikit tentang kamu.", ...smallTalkBanks.daily, ...smallTalkBanks.greeting, ...(levelBank.responses||[])],"fallback-"+HEART_LEVEL_KEYS[currentHeartLevel()]);
 }
 function respond(text){
-  // Deteksi teguran berdasarkan perubahan counter yang benar-benar dilakukan
-  // oleh respondCore. Ini menghindari perbedaan regex antara dua lapisan.
   const rudeCountBefore=rudeCount;
   const reply=respondCore(text);
   const rudeInput=rudeCount>rudeCountBefore;
-  // Semua balasan teguran dan sentinel sistem melewati pemrosesan flirt.
-  if(rudeInput || reply==="__BLOCKED__" || reply==="__PHOTO_SENT__") return timeAwareText(keepOneQuestion(reply));
+
+  // Balasan teguran dan sentinel alur sistem dikembalikan apa adanya.
+  // Pemrosesan waktu/pertanyaan hanya berlaku untuk teks percakapan biasa.
+  if(rudeInput || reply==="__BLOCKED__" || reply==="__PHOTO_SENT__") return reply;
+
   return timeAwareText(keepOneQuestion(flirtTone(reply,text)));
 }
 
@@ -1245,4 +1246,4 @@ $("#profileAvatar").style.cursor="pointer";
 $("#closeViewer").addEventListener("click",closePhoto);
 $("#photoViewer").addEventListener("click",e=>{if(e.target.id==="photoViewer")closePhoto();});
 
-})().catch(err=>{console.error('SALAH SAMBUNG init error:',err);document.body.innerHTML='<div style="padding:24px;color:white;background:#081426;font:16px sans-serif">Gagal memuat Bank.json. Pastikan folder proyek di-host melalui server atau GitHub Pages.</div>';});
+})().catch(err=>{console.error('SALAH SAMBUNG init error:',err);document.body.innerHTML='<div style="padding:24px;color:white;background:#081426;font:16px sans-serif">Gagal memuat bank.json. Pastikan folder proyek di-host melalui server atau GitHub Pages.</div>';});

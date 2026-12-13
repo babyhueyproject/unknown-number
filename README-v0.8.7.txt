@@ -1,13 +1,13 @@
-SALAH SAMBUNG — v0.8.7
+SALAH SAMBUNG — v0.8.8
 
 Paket diagnostik untuk menelusuri kegagalan balasan PAP setelah teguran pertama/kedua.
 
 Isi paket:
-- SALAH-SAMBUNG-v0.8.7.html
-- Bank.json
+- SALAH-SAMBUNG-v0.8.8.html
+- bank.json
 - assets/audio dan assets/photos
 
-Perubahan v0.8.7:
+Perubahan v0.8.8:
 - Menambahkan pencatatan diagnostik pada learn(), papReply(), addMessage(), dan addPhotoMessage().
 - Menangkap window.error dan unhandledrejection.
 - Memperluas log fallback chat dengan snapshot rudeCount, papCount, papPending, blocked, characterNamed, rainaKnown, heart level, turn, dan playerName.
@@ -18,6 +18,6 @@ Cara menggunakan:
 2. Jalankan melalui server lokal atau cara menjalankan game yang biasa digunakan.
 3. Ulangi skenario: kenalan → teguran pertama → minta PAP.
 4. Buka Developer Tools → Console.
-5. Jika error terjadi, salin seluruh grup log [SALAH SAMBUNG v0.8.7] ERROR dan kirimkan.
+5. Jika error terjadi, salin seluruh grup log [SALAH SAMBUNG v0.8.8] ERROR dan kirimkan.
 
-Pemeriksaan: JavaScript syntax dan Bank.json divalidasi. Gameplay browser belum dijalankan di lingkungan ini.
+Pemeriksaan: JavaScript syntax dan bank.json divalidasi. Gameplay browser belum dijalankan di lingkungan ini.

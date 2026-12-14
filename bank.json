@@ -1583,27 +1583,24 @@
     ]
   },
   "_metadata": {
-    "version": "0.8.0-repaired",
+    "version": "0.8.14",
     "language": "id-ID",
+    "project": "SALAH SAMBUNG — Baby Huey Project",
+    "description": "Bank cerita, dialog, konteks percakapan, progres hubungan, follow-up, dan referensi foto untuk baseline game SALAH SAMBUNG v0.8.14.",
     "notes": [
-      "Bank asli story.topics, story.beats, dan smallTalkBanks dipertahankan.",
-      "Tambahan kosakata dan contoh dialog disusun ulang secara orisinal dengan inspirasi pola bahasa chat/PDKT Indonesia yang umum, bukan menyalin utuh postingan atau artikel.",
-      "JSON hanya menyimpan data. Pemilihan konteks, level hati, anti-pengulangan, dan penerapan date/time harus dilakukan oleh mesin JavaScript HTML.",
+      "File ini berisi data cerita dan dialog untuk baseline SALAH SAMBUNG v0.8.14; tidak menyimpan riwayat perubahan versi sebelumnya.",
+      "Struktur key dan array dipertahankan agar tetap sesuai dengan pembacaan bankData pada app.js v0.8.14.",
+      "Pemilihan respons, pembelajaran percakapan, anti-pengulangan, level hati, timer, pemblokiran, dan alur Game Over dijalankan oleh app.js.",
+      "Bank dialog menggunakan Bahasa Indonesia percakapan yang natural dan karakterisasi Raina yang konsisten.",
       "Rayuan tidak boleh muncul ketika Raina sedang marah, menolak, memberi peringatan, atau menjalankan alur Game Over.",
-      "v0.3 menambahkan intent jawaban langsung agar pertanyaan pemain tidak dibelokkan oleh fallback empati; HTML memprioritaskan intent sebelum respons mood.",
-      "v0.4 mengganti follow-up pasif menjadi tiga tahap 1 jam, 3 jam, dan 5 jam; tahap terakhir berisi pengakuan, hati merah, PAP special moment, blokir, dan Game Over.",
-      "v0.5: HTML menyimpan riwayat chat dan progres permainan secara lokal dengan localStorage; data dipulihkan setelah browser dibuka kembali dan dihapus saat Game Over.",
-      "v0.6 menambahkan event panggilan dari +62 777-7777 khusus setelah Game Over jalur ketiga; setelah panggilan berakhir, notifikasi Bogor News muncul.",
-      "v0.7: progres hati berbasis waktu sekitar 15 menit per level; bank percakapan bertambah per level; aturan PAP bertingkat; special moment blur sampai diklik; foto/audio dipisah menjadi aset folder dan bank.json eksternal.",
-      "v0.7.1: restore profile/contact identity after browser reload; hide explicit PAP cooldown rules from chat by using natural character dialogue; add a final emotional Raina message on the third rude exchange.",
-      "v0.7.2: prevent any incoming Raina messages after blocking; ensure the final angry message is delivered before the block notice and suppress the submit handler's post-block reply; cancel idle follow-up timers on rude-route Game Over.",
-      "v0.8.0: Pengembangan menyeluruh seluruh kategori dialog (story.topics, smallTalkBanks, acquaintanceBank, flirtBank, levelProgressionBank, timeAwareConversationBank, intentBank, idleFollowupBank) dengan menjaga penuh kompatibilitas skema JavaScript.",
-      "Expanded dialogue arrays merged with v0.7.3 baseline; original policy, story beats, photo mapping, and persistence configuration preserved."
+      "Waktu follow-up pada baseline v0.8.14 adalah 1 menit, lalu 3 menit, lalu 5 menit secara berurutan; implementasi timer berada di app.js.",
+      "Progres permainan disimpan secara lokal pada browser dan origin yang sama; bank.json sendiri hanya menyimpan data statis.",
+      "Fitur pembayaran atau unlock konten berbayar belum dikonfigurasi dalam bank.json baseline ini."
     ],
     "photoFolderRules": [
       "Foto karakter berada di assets/photos/ dan didaftarkan berurutan pada photoFiles di bank.json.",
-      "Tambahkan foto normal baru dengan nama berurutan seperti 10_pagi.jpg, 11_siang.jpg; sisipkan nama file dan caption pada posisi sebelum 99_special-moment.jpg.",
-      "99_special-moment.jpg selalu menjadi foto spesial terakhir; jangan pindahkan posisinya dari akhir photoFiles."
+      "Foto normal baru ditambahkan dengan nama file berurutan dan caption yang sesuai, sebelum file foto spesial.",
+      "99_special-moment.jpg tetap menjadi foto spesial terakhir pada daftar photoFiles."
     ]
   },
   "intentBank": {
@@ -1665,18 +1662,18 @@
   "idleFollowupBank": {
     "policy": {
       "enabled": true,
-      "intervalsHours": [
+      "intervalsMinutes": [
         1,
         3,
         5
       ],
-      "meaning": "Jeda dihitung sejak pesan terakhir Raina yang belum dibalas. Setelah pemain membalas, rangkaian direset dan dimulai lagi setelah Raina mengirim balasan.",
-      "stage1": "Setelah 1 jam tanpa balasan, Raina menyapa lebih dulu dengan nada ringan dan perhatian.",
-      "stage2": "Jika 3 jam berikutnya tetap tidak ada balasan, Raina mengirim pesan sedikit menggoda, tetap tidak memaksa.",
-      "stage3": "Jika 5 jam berikutnya tetap tidak ada balasan, Raina menyatakan perasaan sesungguhnya, langsung mencapai hati merah, menawarkan PAP special moment, mengirim foto special moment, lalu memblokir pemain dan mengakhiri permainan.",
-      "persistence": "Jadwal dan tahap disimpan secara lokal agar dapat dilanjutkan setelah halaman ditutup atau dimuat ulang.",
-      "reset": "Setiap pesan pemain mereset hitungan jeda ke tahap pertama setelah Raina membalas.",
-      "finalStage": "Tahap terakhir bersifat terminal dan tidak menunggu jawaban pemain setelah pengakuan dan PAP special moment."
+      "meaning": "Jeda follow-up dihitung berurutan sejak pesan Raina yang belum dibalas. Tahap pertama dikirim setelah 1 menit; tahap kedua 3 menit setelah follow-up pertama; tahap ketiga 5 menit setelah follow-up kedua.",
+      "stage1": "Setelah 1 menit tanpa balasan, Raina menyapa lebih dulu dengan nada ringan dan perhatian.",
+      "stage2": "Jika pemain belum membalas selama 3 menit setelah follow-up pertama, Raina mengirim pesan sedikit menggoda, tetap tidak memaksa.",
+      "stage3": "Jika pemain belum membalas selama 5 menit setelah follow-up kedua, Raina menyatakan perasaan sesungguhnya, langsung mencapai hati merah, menawarkan PAP Special Moment, mengirim foto Special Moment, lalu memblokir pemain dan mengakhiri permainan.",
+      "persistence": "Jadwal dan tahap follow-up disimpan secara lokal agar dapat dilanjutkan setelah halaman ditutup atau dimuat ulang.",
+      "reset": "Setiap pesan pemain mereset rangkaian follow-up. Rangkaian baru dimulai setelah Raina mengirim balasan berikutnya.",
+      "finalStage": "Tahap terakhir bersifat terminal dan tidak menunggu jawaban pemain setelah pengakuan dan PAP Special Moment."
     },
     "stage1": [
       "Hei, kamu masih di sana? Aku cuma mau nyapa. Semoga harimu baik, ya. 🙂",
@@ -1720,7 +1717,7 @@
     ],
     "specialMomentOffer": [
       "Sebelum semuanya selesai, aku mau kasih satu foto yang belum pernah aku tunjukkan ke siapa pun. Ini special moment dariku buat kamu. ❤️",
-      "Aku ingin kamu menyimpan satu kenangan terakhir dariku. Boleh aku kirim sesuatu? Anggap saja ini caraku mengatakan semua yang sulit aku ucapkan. ❤️",
+      "Aku ingin kamu menyimpan satu kenangan terakhir dariku. Boleh aku kirim PAP special moment? Anggap saja ini caraku mengatakan semua yang sulit aku ucapkan. ❤️",
       "Ada satu potongan kenangan terakhir yang sengaja aku simpan khusus buat kamu. Lihat ini baik-baik ya, sebagai tanda betapa berartinya kamu buatku. ❤️",
       "Sebelum aku pamit, aku ingin berbagi satu momen paling personal yang cuma boleh kamu lihat. Ini kenang-kenangan terakhir dari Raina buat kamu. ❤️",
       "Aku nggak tahu apakah kita masih punya kesempatan ngobrol lagi setelah ini, jadi aku kirimkan foto special moment ini sebagai wujud perasaanku yang paling jujur. ❤️",
@@ -1740,14 +1737,14 @@
       "Status nama/kontak Raina",
       "Jumlah PAP, foto yang sudah dikirim, dan cooldown PAP",
       "Jumlah peringatan dan status percakapan",
-      "Tahap serta waktu jatuh tempo follow-up 1 jam, 3 jam, dan 5 jam"
+      "Tahap serta waktu jatuh tempo follow-up 1 menit, 3 menit, dan 5 menit"
     ],
     "resume": "Saat halaman dibuka kembali, progres dan transcript dipulihkan lalu timer dilanjutkan berdasarkan timestamp jatuh tempo.",
     "gameOver": "Saat Game Over, data save dan timer lokal dihapus. Setelah halaman dimuat ulang atau dibuka kembali, permainan dimulai dari awal.",
     "limitations": "Data dapat hilang jika pengguna menghapus data situs/browser, memakai mode privat, mengganti perangkat, atau membuka game dari origin/domain berbeda."
   },
   "idleGameOverCallEvent": {
-    "trigger": "Hanya setelah Game Over jalur ketiga yang disebabkan pemain tidak membalas selama rangkaian 1 jam + 3 jam + 5 jam.",
+    "trigger": "Hanya setelah Game Over jalur follow-up karena pemain tidak membalas selama rangkaian 1 menit + 3 menit + 5 menit.",
     "when": "Saat pemain menekan tombol kembali ke beranda setelah diblokir.",
     "caller": "+62 777-7777",
     "ui": "Layar panggilan masuk dengan tombol Angkat dan Tolak, lalu layar panggilan aktif dengan tombol Akhiri.",

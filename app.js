@@ -79,7 +79,7 @@ const CHARACTER_AVATAR="assets/photos/00_profile.jpg";
 const CHARACTER_AVATAR_FULL="assets/photos/00_profile_full.jpg";
 const SAVE_KEY="salahSambungGameSave_v1";
 const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,lastPlayerActivityAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
-const bankData=await (await fetch("bank.json?v=0.8.13")).json();
+const bankData=await (await fetch("bank.json?v=0.8.14")).json();
 const CHARACTER_PHOTOS=(bankData.photoFiles||[]).map(name=>"assets/photos/"+name); const SPECIAL_PHOTO_INDEX=CHARACTER_PHOTOS.length-1;
 const photoStamps=[];
 const PHOTO_CAPTIONS=bankData.photoCaptions||[];
@@ -733,10 +733,9 @@ window.addEventListener("unhandledrejection",event=>{
   ss087LogError("unhandledrejection",event.reason instanceof Error?event.reason:new Error(String(event.reason)));
 });
 
-// Raina follow-up bertahap: 1 jam, 3 jam berikutnya, lalu 5 jam berikutnya.
-// Tiga tahap follow-up Raina: 1 jam, lalu 3 jam, lalu 5 jam.
+// Raina follow-up bertahap: 1 menit, 3 menit berikutnya, lalu 5 menit berikutnya.
 const followupStorageKey = "salahSambungRainaFollowup_v2";
-const FOLLOWUP_DELAYS = [1, 3, 5].map(hours => hours * 60 * 60 * 1000);
+const FOLLOWUP_DELAYS = [1, 3, 5].map(minutes => minutes * 60 * 1000);
 const FOLLOWUP_LIMIT = 3;
 let followupState = { dueAt: 0, count: 0, lastMessage: "", active: false };
 let followupTimer = null;

@@ -79,7 +79,7 @@ const CHARACTER_AVATAR="assets/photos/00_profile.jpg";
 const CHARACTER_AVATAR_FULL="assets/photos/00_profile_full.jpg";
 const SAVE_KEY="salahSambungGameSave_v1";
 const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,lastPlayerActivityAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
-const bankData=await (await fetch("bank.json?v=0.8.14")).json();
+const bankData=await (await fetch("bank.json?v=0.8.15")).json();
 const CHARACTER_PHOTOS=(bankData.photoFiles||[]).map(name=>"assets/photos/"+name); const SPECIAL_PHOTO_INDEX=CHARACTER_PHOTOS.length-1;
 const photoStamps=[];
 const PHOTO_CAPTIONS=bankData.photoCaptions||[];
@@ -459,6 +459,29 @@ function keepOneQuestion(reply){
   return (before+(after?" "+after:" ")).trim();
 }
 
+// Response Bank: pilih jawaban berdasarkan pola pertanyaan yang paling spesifik.
+function matchResponseBank(normalizedText){
+  const responseBank=bankData.responseBank;
+  if(!responseBank)return null;
+  const candidates=[];
+  for(const category of (responseBank.categories||[])){
+    for(const pattern of (category.patterns||[])){
+      const p=norm(pattern);
+      if(p && (" "+normalizedText+" ").includes(" "+p+" "))candidates.push({category,score:p.length});
+    }
+  }
+  if(!candidates.length)return null;
+  candidates.sort((a,b)=>b.score-a.score);
+  const top=candidates[0].score;
+  const tied=candidates.filter(item=>item.score===top);
+  const selected=tied[Math.floor(Math.random()*tied.length)].category;
+  return selected.responses?.length?pick(selected.responses,"response-bank-"+selected.id):null;
+}
+function responseBankFallback(){
+  const responses=bankData.responseBank?.fallback||[];
+  return responses.length?pick(responses,"response-bank-fallback"):null;
+}
+
 function respondCore(text){
   const n=norm(text);
   if(!n)return "Pesanmu kosong. Mau coba kirim lagi?";
@@ -528,6 +551,9 @@ function respondCore(text){
   if(/\b(kenapa|mengapa|kok)\b/.test(n) && /\b(kangen|rindu)\b/.test(n)){
     return pick(intentBank.directQuestions.why_raina_misses,"direct-why-raina-misses");
   }
+  // Pertanyaan sehari-hari dijawab dari Response Bank sebelum aturan generik/fallback.
+  const bankedResponse=matchResponseBank(n);
+  if(bankedResponse)return bankedResponse;
   if(state.lastProfileQuestion){
     const pendingKey=state.lastProfileQuestion;
     const discoveryReply=recordPlayerDiscovery(text);
@@ -568,7 +594,7 @@ function respondCore(text){
     if(sameTopic)return pick(obj.q,"question-"+t);
     return pick(obj.a,"topic-"+t)+" "+pick(obj.q,"question-"+t);
   }
-  if(text.trim().endsWith("?"))return pick(["Aku belum punya jawaban yang bagus untuk itu. Tapi aku ingin tahu kenapa kamu menanyakannya.","Kalau menurut pengalamanku, jawabannya mungkin tergantung orangnya. Kamu sendiri bagaimana?","Pertanyaanmu menarik. Boleh aku balik tanya, apa yang membuatmu penasaran soal itu?"],"question");
+  if(text.trim().endsWith("?"))return responseBankFallback()||pick(["Hmm, aku belum nangkep maksud pertanyaanmu. Bisa jelasin sedikit lagi?","Aku pengin jawab, tapi takut salah paham. Maksud kamu yang mana nih?"],"question");
   // Fase awal: bahasa ringan seperti dua orang yang baru salah sambung, bukan langsung membahas hubungan.
   if(state.turn<=5){
     return pick([

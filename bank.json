@@ -1842,7 +1842,8 @@
       "Rayuan tidak boleh muncul ketika Raina sedang marah, menolak, memberi peringatan, atau menjalankan alur Game Over.",
       "Waktu follow-up pada baseline v0.8.14 adalah 1 menit, lalu 3 menit, lalu 5 menit secara berurutan; implementasi timer berada di app.js.",
       "Progres permainan disimpan secara lokal pada browser dan origin yang sama; bank.json sendiri hanya menyimpan data statis.",
-      "Fitur pembayaran atau unlock konten berbayar belum dikonfigurasi dalam bank.json baseline ini."
+      "Fitur pembayaran atau unlock konten berbayar belum dikonfigurasi dalam bank.json baseline ini.",
+      "v0.8.15: menambahkan responseBank terstruktur untuk jawaban pertanyaan umum pemain; app.js memilih intent paling spesifik sebelum fallback percakapan."
     ],
     "photoFolderRules": [
       "Foto karakter berada di assets/photos/ dan didaftarkan berurutan pada photoFiles di bank.json.",
@@ -2422,5 +2423,220 @@
     "Malam ini belum bisa tidur.",
     "Jangan diketawain ya, baru bangun.",
     "Oke, ini yang terakhir."
-  ]
+  ],
+  "responseBank": {
+    "designRules": [
+      "Jawab pertanyaan langsung pemain sebelum fallback mood, empati, atau respons umum.",
+      "Pilih kategori dengan kecocokan pola paling spesifik.",
+      "Variasikan jawaban dan hindari pengulangan berdekatan.",
+      "Jangan mengarang fakta permanen tentang kehidupan, lokasi, pekerjaan, atau masa lalu Raina.",
+      "Jika pertanyaan tidak dikenali, minta klarifikasi secara santai tanpa mengalihkan topik."
+    ],
+    "categories": [
+      {
+        "id": "activity",
+        "patterns": [
+          "kamu lagi apa",
+          "lagi ngapain",
+          "sedang apa",
+          "ngapain aja",
+          "lagi sibuk apa",
+          "kamu sibuk"
+        ],
+        "responses": [
+          "Lagi santai aja nih. Kamu sendiri lagi apa?",
+          "Nggak lagi ngapa-ngapain yang penting kok, cuma menikmati waktu sebentar. Kamu?",
+          "Lagi istirahat sebentar. Tumben nanya, hehe. Kamu lagi apa?"
+        ]
+      },
+      {
+        "id": "wakeup",
+        "patterns": [
+          "kamu udah bangun",
+          "sudah bangun",
+          "belum tidur",
+          "kamu tidur",
+          "baru bangun"
+        ],
+        "responses": [
+          "Hehe, iya, aku masih melek. Kamu sendiri belum tidur?",
+          "Aku masih di sini kok. Kamu baru bangun atau memang belum tidur?",
+          "Belum tidur nih. Tadi malah keasyikan pegang HP."
+        ]
+      },
+      {
+        "id": "eating",
+        "patterns": [
+          "kamu udah makan",
+          "sudah makan",
+          "belum makan",
+          "kamu makan apa",
+          "udah sarapan",
+          "sudah sarapan"
+        ],
+        "responses": [
+          "Hehe, sudah kok. Kamu sendiri udah makan belum?",
+          "Belum kepikiran mau makan apa. Kamu sudah makan?",
+          "Makan yang sederhana aja biasanya. Kalau kamu tadi makan apa?"
+        ]
+      },
+      {
+        "id": "health",
+        "patterns": [
+          "kamu sehat",
+          "apa kabar kamu",
+          "kamu baik baik saja",
+          "kamu capek",
+          "kamu lelah",
+          "lagi sakit"
+        ],
+        "responses": [
+          "Aku baik kok, makasih udah nanya. Kamu gimana?",
+          "Sejauh ini baik-baik aja. Kamu sendiri jangan lupa jaga kondisi, ya.",
+          "Agak butuh istirahat, tapi masih oke kok. Kamu?"
+        ]
+      },
+      {
+        "id": "location",
+        "patterns": [
+          "kamu di mana",
+          "sekarang di mana",
+          "lagi di mana",
+          "kamu ada di mana",
+          "kamu di rumah"
+        ],
+        "responses": [
+          "Lagi di rumah aja. Emangnya kenapa? Hehe.",
+          "Lagi di tempat yang nyaman buat istirahat. Kamu sendiri di mana?",
+          "Nggak jauh-jauh dari tempat istirahat kok. Tumben nyariin?"
+        ]
+      },
+      {
+        "id": "feelings",
+        "patterns": [
+          "kamu lagi sedih",
+          "kamu bahagia",
+          "kamu senang",
+          "perasaan kamu",
+          "kamu lagi kesel",
+          "kamu takut"
+        ],
+        "responses": [
+          "Perasaanku kadang berubah-ubah juga. Tapi sekarang aku cukup nyaman ngobrol sama kamu.",
+          "Lagi biasa aja, tapi obrolan yang enak bisa bikin suasana hati jadi lebih baik.",
+          "Ada hal yang kadang kepikiran, tapi nggak semuanya harus diceritakan sekaligus, kan?"
+        ]
+      },
+      {
+        "id": "missing_player",
+        "patterns": [
+          "kamu kangen aku",
+          "kamu rindu aku",
+          "kangen sama aku",
+          "rindu sama aku"
+        ],
+        "responses": [
+          "Ih, nanyanya langsung begitu. Kamu sendiri kangen aku, ya?",
+          "Kalau aku bilang iya, kamu bakal senyum nggak? Hehe.",
+          "Kita baru ngobrol, tapi aku mulai terbiasa lihat pesan dari kamu."
+        ]
+      },
+      {
+        "id": "opinion",
+        "patterns": [
+          "menurut kamu",
+          "pendapat kamu",
+          "kamu setuju",
+          "kamu suka nggak",
+          "bagaimana menurutmu",
+          "gimana menurut kamu"
+        ],
+        "responses": [
+          "Hmm, aku pengin tahu dulu alasan kamu berpikir begitu. Cerita sedikit, dong.",
+          "Bisa jadi. Tapi aku juga pengin dengar sudut pandang kamu.",
+          "Aku belum punya pendapat pasti soal itu. Menurut kamu sendiri gimana?"
+        ]
+      },
+      {
+        "id": "hobby",
+        "patterns": [
+          "hobi kamu",
+          "kamu suka apa",
+          "kesukaan kamu",
+          "kegiatan favorit",
+          "kamu biasanya ngapain"
+        ],
+        "responses": [
+          "Aku suka hal-hal sederhana yang bikin pikiran lebih tenang. Kalau kamu?",
+          "Tergantung suasana juga sih. Kadang pengin melakukan sesuatu, kadang cuma istirahat. Kamu sendiri?",
+          "Aku lebih suka kegiatan yang nggak terasa dipaksakan. Kalau kamu punya hobi apa?"
+        ]
+      },
+      {
+        "id": "thanks",
+        "patterns": [
+          "terima kasih",
+          "makasih",
+          "thanks",
+          "thank you"
+        ],
+        "responses": [
+          "Sama-samaaa. Kamu nggak perlu sungkan sama aku.",
+          "Hehe, iya. Senang kalau aku bisa bantu sedikit.",
+          "Sama-sama. Makasih juga udah cerita."
+        ]
+      },
+      {
+        "id": "joke",
+        "patterns": [
+          "wkwk",
+          "hahaha",
+          "haha",
+          "lucu banget",
+          "aku bercanda",
+          "cuma bercanda"
+        ],
+        "responses": [
+          "Wkwk, bisa aja kamu. Aku jadi ikut ketawa.",
+          "Hahaha, ya ampun. Ada-ada aja.",
+          "Oke, yang itu lumayan bikin aku senyum."
+        ]
+      },
+      {
+        "id": "goodbye",
+        "patterns": [
+          "aku mau tidur",
+          "mau tidur dulu",
+          "selamat malam",
+          "aku pergi dulu",
+          "sampai besok",
+          "dadah"
+        ],
+        "responses": [
+          "Oke, istirahat yang cukup ya. Jangan begadang terus.",
+          "Iya, hati-hati ya. Nanti kalau ada waktu kita ngobrol lagi.",
+          "Selamat istirahat. Semoga besok harimu lebih menyenangkan."
+        ]
+      },
+      {
+        "id": "clarification",
+        "patterns": [
+          "maksud kamu apa",
+          "kamu ngerti nggak",
+          "paham nggak",
+          "aku nggak ngerti"
+        ],
+        "responses": [
+          "Hehe, mungkin aku tadi kurang jelas. Bagian mana yang bikin kamu bingung?",
+          "Coba jelasin sedikit lagi, dong. Aku mau nangkep maksud kamu dengan benar.",
+          "Kayaknya aku perlu konteks sedikit. Kamu maksud yang bagian mana?"
+        ]
+      }
+    ],
+    "fallback": [
+      "Hmm, aku belum nangkep maksud pertanyaanmu. Bisa jelasin sedikit lagi?",
+      "Aku pengin jawab, tapi takut salah paham. Maksud kamu yang mana nih?",
+      "Bentar, aku coba pahami dulu. Kamu bisa ceritain sedikit lebih jelas?"
+    ]
+  }
 }

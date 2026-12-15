@@ -78,7 +78,7 @@ function armAudioUnlock(){
 const CHARACTER_AVATAR="assets/photos/00_profile.jpg";
 const CHARACTER_AVATAR_FULL="assets/photos/00_profile_full.jpg";
 const SAVE_KEY="salahSambungGameSave_v1";
-const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,lastPlayerActivityAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
+const state={turn:0,words:new Map(),links:new Map(),topics:new Map(),recent:[],lastTopic:"",mood:"neutral",chemistry:0,trust:0,comfort:0,relationshipScore:0,relationshipStartedAt:0,relationshipActiveMs:0,lastPlayerActivityAt:0,relationshipLastSyncAt:0,stage:0,playerName:"",playerProfile:{hobby:"",music:"",food:"",film:"",routine:""},profileAsked:new Set(),lastProfileQuestion:"",revealed:new Set()};
 const bankData=await (await fetch("bank.json?v=0.8.15")).json();
 const CHARACTER_PHOTOS=(bankData.photoFiles||[]).map(name=>"assets/photos/"+name); const SPECIAL_PHOTO_INDEX=CHARACTER_PHOTOS.length-1;
 const photoStamps=[];
@@ -167,29 +167,30 @@ let papCount=0,characterNamed=false,rainaKnown=false,blocked=false,rudeCount=0;
 const sentPhotoIndices=[];
 // PAP cooldown: one photo per local calendar day, and the next one requires a higher heart level.
 let papPending=false;
-// Status PAP mengikuti satu sesi cerita yang sedang dimainkan.
-// Tidak memuat hitungan dari localStorage agar sisa data pengujian lama
-// tidak membuat PAP pertama pada perkenalan baru dianggap sudah terpakai.
+// Status PAP dan leveling disimpan terpisah. PAP memakai kalender WIB;
+// leveling hanya mengakumulasi waktu selama 5 menit setelah aktivitas pemain.
 let lastPapDate="",lastPapHeartLevel=-1,lastPapAt=0,firstPapAt=0;
 let papQuotaDate="",papUsedToday=0,brownBonusUsed=false,revealedSpecialPhoto=false,forcedHeartLevel=0;
+let pendingPapKind="",pendingPapSlot="";
 const HEART_LEVEL_KEYS=["white","yellow","orange","brown","blue","purple","red"];
 const HEART_LEVEL_SCORE=[0,5,9,13,16,19,22];
 const LOVE_LEVEL_DURATION_MS=15*60*1000;
 const LOVE_ACTIVE_WINDOW_MS=5*60*1000;
 
-// Akumulasi hanya berjalan selama maksimal 5 menit sejak aktivitas pemain terakhir.
-// Panggilan berkala mengunci waktu aktif yang sudah terpakai agar tidak dihitung dua kali.
+// Akumulasi maksimal 5 menit sejak pesan pemain terakhir.
+// relationshipLastSyncAt mencatat bagian waktu yang sudah dikreditkan,
+// sehingga autosave/interval tidak memperpanjang jendela aktivitas.
 function syncLoveActivity(now=Date.now()){
-  const last=Number(state.lastPlayerActivityAt)||0;
-  if(last>0){
-    const elapsed=Math.max(0,now-last);
-    const credited=Math.min(elapsed,LOVE_ACTIVE_WINDOW_MS);
-    state.relationshipActiveMs=Math.max(0,Number(state.relationshipActiveMs)||0)+credited;
-    if(elapsed>=LOVE_ACTIVE_WINDOW_MS){
-      state.lastPlayerActivityAt=0;
-    }else{
-      state.lastPlayerActivityAt=now;
+  const lastActivity=Number(state.lastPlayerActivityAt)||0;
+  if(lastActivity>0){
+    const activeUntil=lastActivity+LOVE_ACTIVE_WINDOW_MS;
+    const lastSync=Math.max(lastActivity,Number(state.relationshipLastSyncAt)||lastActivity);
+    const creditUntil=Math.min(now,activeUntil);
+    if(creditUntil>lastSync){
+      state.relationshipActiveMs=Math.max(0,Number(state.relationshipActiveMs)||0)+(creditUntil-lastSync);
+      state.relationshipLastSyncAt=creditUntil;
     }
+    if(now>=activeUntil)state.lastPlayerActivityAt=0;
   }
   return Math.max(0,Number(state.relationshipActiveMs)||0);
 }
@@ -197,6 +198,7 @@ function registerPlayerLoveActivity(now=Date.now()){
   syncLoveActivity(now);
   if(!state.relationshipStartedAt)state.relationshipStartedAt=now;
   state.lastPlayerActivityAt=now;
+  state.relationshipLastSyncAt=now;
 }
 function currentHeartLevel(){
   if(forcedHeartLevel>=6)return 6;
@@ -207,9 +209,28 @@ function currentHeartScore(){return HEART_LEVEL_SCORE[currentHeartLevel()];}
 function levelDialogueBank(){
   return levelProgressionBank?.[HEART_LEVEL_KEYS[currentHeartLevel()]]||{};
 }
-function localDayKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function wibDateParts(date=new Date()){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(date);
+  return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+}
+function localDayKey(timestamp=Date.now()){
+  const p=wibDateParts(new Date(timestamp));
+  return p.year+"-"+p.month+"-"+p.day;
+}
+function wibHour(timestamp=Date.now()){return Number(wibDateParts(new Date(timestamp)).hour);}
+function currentPapSlot(timestamp=Date.now()){
+  const hour=wibHour(timestamp);
+  if(hour>=17&&hour<19)return "maghrib";
+  if(hour>=19&&hour<24)return "night";
+  return "";
+}
+function ensurePapQuotaDay(today=localDayKey()){
+  if(papQuotaDate!==today){papQuotaDate=today;papUsedToday=0;}
+  // Batasi histori slot agar penyimpanan tidak terus membesar.
+  Object.keys(papSlotUse).forEach(key=>{if(!key.startsWith(today+":"))delete papSlotUse[key];});
+}
 function papCooldownMessage(){
-  const level=currentHeartLevel(),now=Date.now(),today=localDayKey(),hour=new Date().getHours();
+  const level=currentHeartLevel(),today=localDayKey(),slot=currentPapSlot();
   if(papPending)return "Hehe, sebentar ya… aku lagi siapin sesuatu. 🙈";
   if(papCount===0)return "";
   const bank=levelDialogueBank();
@@ -222,19 +243,25 @@ function papCooldownMessage(){
   };
   if(level===5)return softReplies.purple;
   if(level<2)return softReplies.early;
-  if(firstPapAt && now-firstPapAt<24*60*60*1000)return softReplies.orange;
-  if(level===4){
-    if(!(hour>=17||hour<5))return softReplies.blue;
-    if(papQuotaDate!==today){papQuotaDate=today;papUsedToday=0;}
-    if(papUsedToday>=2)return pick(bank.responses?.length?bank.responses:[softReplies.blue],"blue-photo-soft-limit");
-    if(lastPapAt && now-lastPapAt<24*60*60*1000 && papUsedToday===0)return softReplies.blue;
-    return "";
+  ensurePapQuotaDay(today);
+  if(level===2){
+    if(firstPapAt&&today===localDayKey(firstPapAt))return softReplies.orange;
+    if(papUsedToday>=1)return softReplies.orange;
+    pendingPapKind="daily";pendingPapSlot="";return "";
   }
-  if(level===3 && !brownBonusUsed && lastPapHeartLevel<3)return "";
-  if(lastPapAt && now-lastPapAt<24*60*60*1000)
-    return pick(bank.responses?.length?bank.responses:[softReplies.brown],"brown-photo-soft-limit");
-  if(papQuotaDate===today && papUsedToday>=1)return softReplies.brown;
-  return "";
+  if(level===3){
+    if(!brownBonusUsed){pendingPapKind="brownBonus";pendingPapSlot="";return "";}
+    if(papUsedToday>=1)return softReplies.brown;
+    pendingPapKind="daily";pendingPapSlot="";return "";
+  }
+  if(level===4){
+    if(!slot)return softReplies.blue;
+    const slotKey=today+":"+slot;
+    if(papUsedToday>=2||papSlotUse[slotKey])return pick(bank.responses?.length?bank.responses:[softReplies.blue],"blue-photo-soft-limit");
+    pendingPapKind="blueSlot";pendingPapSlot=slot;return "";
+  }
+  if(level===6){pendingPapKind="red";pendingPapSlot="";return "";}
+  return softReplies.early;
 }
 function updateContactIdentity(){
   const introNote=$(".intro");
@@ -340,10 +367,12 @@ function addPhotoMessage(i){
   updateHomePreview("Mengirim foto", "in");
   playIncomingBubble();papCount++;papPending=false;
   lastPapDate=localDayKey();lastPapAt=Date.now();if(!firstPapAt)firstPapAt=lastPapAt;lastPapHeartLevel=currentHeartLevel();
-  const today=localDayKey();
-  if(papQuotaDate!==today){papQuotaDate=today;papUsedToday=0;}
-  papUsedToday++;
-  if(currentHeartLevel()>=3&&currentHeartLevel()<4)brownBonusUsed=true;
+  const today=localDayKey();ensurePapQuotaDay(today);
+  const sentKind=pendingPapKind||"daily";
+  if(sentKind==="brownBonus")brownBonusUsed=true;
+  else if(sentKind==="daily"||sentKind==="blueSlot")papUsedToday++;
+  if(sentKind==="blueSlot"&&pendingPapSlot)papSlotUse[today+":"+pendingPapSlot]=true;
+  pendingPapKind="";pendingPapSlot="";
   updateContactIdentity();
   if(typeof saveGame==="function") saveGame();
 }
@@ -388,7 +417,7 @@ function wantsPhoto(text){
 }
 const papSlotUse={};
 function photoIndexForLocalTime(count){
-  const hour=new Date().getHours();
+  const hour=wibHour();
   let slot;
   if(hour>=5&&hour<=9)slot=[2,8];
   else if(hour===10)slot=[3];
@@ -403,8 +432,15 @@ function photoIndexForLocalTime(count){
 }
 function papReply(){
   if(papCount>=CHARACTER_PHOTOS.length||papPending)return "";
-  papPending=true;
   const level=currentHeartLevel();
+  if(!pendingPapKind){
+    if(papCount===0)pendingPapKind="intro";
+    else if(level===3&&!brownBonusUsed)pendingPapKind="brownBonus";
+    else if(level===4){pendingPapKind="blueSlot";pendingPapSlot=currentPapSlot();}
+    else if(level===6)pendingPapKind="red";
+    else pendingPapKind="daily";
+  }
+  papPending=true;
   const i=(level===6 && papCount>=CHARACTER_PHOTOS.length-1)?SPECIAL_PHOTO_INDEX:photoIndexForLocalTime(papCount);
   const lead=[
     "Hahaha, penasaran banget sih. Nih, satu ya 🙈",
@@ -899,7 +935,7 @@ function serializeGameState() {
       profileAsked: Array.from(state.profileAsked),
       revealed: Array.from(state.revealed)
     },
-    flags: { papCount, characterNamed, rainaKnown, blocked, rudeCount, papPending, lastPapDate, lastPapHeartLevel, lastPapAt, firstPapAt, papQuotaDate, papUsedToday, brownBonusUsed, revealedSpecialPhoto, forcedHeartLevel, sentPhotoIndices },
+    flags: { papCount, characterNamed, rainaKnown, blocked, rudeCount, papPending, lastPapDate, lastPapHeartLevel, lastPapAt, firstPapAt, papQuotaDate, papUsedToday, brownBonusUsed, pendingPapKind, pendingPapSlot, revealedSpecialPhoto, forcedHeartLevel, sentPhotoIndices },
     followupState,
     papSlotUse,
     chatOpened,
@@ -936,13 +972,20 @@ function restoreGame() {
     const s=saved.state;
     Object.assign(state,s.state||s);
     if(!Number.isFinite(Number(s.relationshipActiveMs))){
-      state.relationshipActiveMs=state.relationshipStartedAt
-        ? Math.max(0,Date.now()-Number(state.relationshipStartedAt))
-        : 0;
+      state.relationshipActiveMs=0;
       state.lastPlayerActivityAt=0;
+      state.relationshipLastSyncAt=0;
     }else{
       state.relationshipActiveMs=Math.max(0,Number(s.relationshipActiveMs)||0);
-      state.lastPlayerActivityAt=Math.max(0,Number(s.lastPlayerActivityAt)||0);
+      // Save lama belum memiliki penanda sync terpisah. Demi mencegah
+      // waktu saat game ditutup ikut dihitung, hentikan sesi aktivitas lama.
+      if(!Number.isFinite(Number(s.relationshipLastSyncAt))){
+        state.lastPlayerActivityAt=0;
+        state.relationshipLastSyncAt=0;
+      }else{
+        state.lastPlayerActivityAt=Math.max(0,Number(s.lastPlayerActivityAt)||0);
+        state.relationshipLastSyncAt=Math.max(0,Number(s.relationshipLastSyncAt)||0);
+      }
     }
     state.words=new Map(s.words||[]);
     state.links=new Map((s.links||[]).map(([k,v])=>[k,new Map(v)]));
@@ -957,6 +1000,8 @@ function restoreGame() {
     blocked=!!f.blocked;
     rudeCount=Number(f.rudeCount)||0;
     papPending=!!f.papPending;
+    pendingPapKind=f.pendingPapKind||"";
+    pendingPapSlot=f.pendingPapSlot||"";
     lastPapDate=f.lastPapDate||"";
     lastPapHeartLevel=Number.isFinite(f.lastPapHeartLevel)?f.lastPapHeartLevel:-1;
     lastPapAt=Number(f.lastPapAt)||0;

@@ -2552,8 +2552,8 @@
           "gimana menurut kamu"
         ],
         "responses": [
-          "Hmm, aku pengin tahu dulu alasan kamu berpikir begitu. Cerita sedikit, dong.",
-          "Bisa jadi. Tapi aku juga pengin dengar sudut pandang kamu.",
+          "Hmm, aku ingin tahu dulu alasan kamu berpikir begitu. Cerita sedikit, dong.",
+          "Bisa jadi. Tapi aku juga ingin dengar sudut pandang kamu.",
           "Aku belum punya pendapat pasti soal itu. Menurut kamu sendiri gimana?"
         ]
       },
@@ -2568,7 +2568,7 @@
         ],
         "responses": [
           "Aku suka hal-hal sederhana yang bikin pikiran lebih tenang. Kalau kamu?",
-          "Tergantung suasana juga sih. Kadang pengin melakukan sesuatu, kadang cuma istirahat. Kamu sendiri?",
+          "Tergantung suasana juga sih. Kadang ingin melakukan sesuatu, kadang cuma istirahat. Kamu sendiri?",
           "Aku lebih suka kegiatan yang nggak terasa dipaksakan. Kalau kamu punya hobi apa?"
         ]
       },
@@ -2635,7 +2635,7 @@
     ],
     "fallback": [
       "Hmm, aku belum nangkep maksud pertanyaanmu. Bisa jelasin sedikit lagi?",
-      "Aku pengin jawab, tapi takut salah paham. Maksud kamu yang mana nih?",
+      "Aku ingin jawab, tapi takut salah paham. Maksud kamu yang mana nih?",
       "Bentar, aku coba pahami dulu. Kamu bisa ceritain sedikit lebih jelas?"
     ]
   }

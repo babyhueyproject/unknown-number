@@ -1276,17 +1276,47 @@ $("#rainaNewsOverlay").addEventListener("click",e=>{
   if(e.target.id==="rainaNewsOverlay")closeRainaNews();
 });
 
-$("#openRainaChat").addEventListener("click",()=>{armAudioUnlock();enterChat();});
-// Splash remains brief, while the button allows immediate entry without waiting.
+const AGE_COOKIE_NAME="ss_age_confirmed";
+function hasAgeConsent(){
+  return document.cookie.split(";").some(part=>part.trim()===AGE_COOKIE_NAME+"=yes");
+}
+function saveAgeConsent(){
+  const secure=location.protocol==="https:"?"; Secure":"";
+  document.cookie=AGE_COOKIE_NAME+"=yes; Max-Age=31536000; Path=/; SameSite=Lax"+secure;
+}
+function showAgeGate(){
+  showScreen("conversation");
+  $("#ageDenied").classList.remove("active");
+  $("#ageGate").classList.add("active");
+}
+function showAgeDenied(){
+  $("#ageGate").classList.remove("active");
+  $("#ageDenied").classList.add("active");
+}
+$("#ageYes").addEventListener("click",()=>{
+  saveAgeConsent();
+  $("#ageGate").classList.remove("active");
+  $("#ageDenied").classList.remove("active");
+  showScreen("conversation");
+  setTimeout(()=>$("#messageInput").focus(),100);
+});
+$("#ageNo").addEventListener("click",showAgeDenied);
+$("#openRainaChat").addEventListener("click",()=>{armAudioUnlock();if(hasAgeConsent())enterChat();else showAgeGate();});
+// Splash remains brief. Returning players with an age-confirmation cookie skip the gate.
 notificationPending=true;
 if(unlockAudio()){
   notificationPending=false;notificationPlayed=true;playNotification();
 }
-setTimeout(()=>{if(!chatOpened)enterChat();},2400);
 const restoredGame=restoreGame();
 setInterval(()=>{if(chatOpened&&!blocked){syncLoveActivity();updateContactIdentity();saveGame();}},30000);
-// If a previous session was restored, do not leave the splash screen visible.
-if(restoredGame && chatOpened) showScreen("conversation");
+setTimeout(()=>{
+  if(!chatOpened)enterChat();
+  if(hasAgeConsent()){
+    showScreen("conversation");
+  }else{
+    showAgeGate();
+  }
+},2400);
 
 $("#chatForm").addEventListener("submit",e=>{
   e.preventDefault();armAudioUnlock();

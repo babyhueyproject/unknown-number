@@ -297,6 +297,71 @@ button svg{
 
 
 .photo-bubble.special-spoiler{filter:blur(18px) brightness(.72);transform:scale(.995);user-select:none}
+
+/* Age restriction gate and looping denial page */
+.age-layer{
+  position:absolute;inset:0;z-index:250;display:none;align-items:center;justify-content:center;
+  padding:24px 22px calc(24px + env(safe-area-inset-bottom));
+  text-align:center;overflow:auto;
+}
+.age-layer.active{display:flex}
+#ageGate{
+  background:rgba(3,10,21,.42);
+  -webkit-backdrop-filter:blur(15px) saturate(115%);
+  backdrop-filter:blur(15px) saturate(115%);
+}
+.age-gate-card{
+  width:min(100%,360px);padding:28px 22px;border-radius:27px;
+  background:linear-gradient(145deg,rgba(22,42,68,.94),rgba(8,20,38,.96));
+  border:1px solid rgba(222,239,255,.2);
+  box-shadow:0 24px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.age-kicker{font-size:10px;letter-spacing:.2em;font-weight:800;color:#9fc8f3;margin-bottom:13px}
+.age-title{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:.01em;color:#f5f8ff;margin:0 0 12px}
+.age-copy{font-size:13px;line-height:1.55;color:#c3d0e2;margin:0 auto 21px;max-width:290px}
+.age-question{font-size:14px;line-height:1.45;color:#f4f7ff;font-weight:700;margin:0 0 18px}
+.age-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.age-choice{
+  min-height:48px;border-radius:15px;border:1px solid rgba(235,245,255,.2);
+  color:#fff;font-size:13px;font-weight:850;letter-spacing:.12em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.18);
+}
+.age-choice.yes{background:linear-gradient(145deg,#278c68,#176247)}
+.age-choice.no{background:linear-gradient(145deg,#a83b48,#762532)}
+.age-choice:active{transform:scale(.98)}
+#ageDenied{
+  z-index:260;flex-direction:column;gap:0;
+  background:radial-gradient(ellipse at 50% 34%,rgba(105,34,48,.28),transparent 44%),linear-gradient(145deg,#091426,#14233a 48%,#081222);
+}
+#ageDenied:before{
+  content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(226,69,83,.16),transparent 68%);
+  filter:blur(8px);animation:haloBreath 3.2s ease-in-out infinite;pointer-events:none;
+}
+.age-denied-content{position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:0}
+.age-denied .logo-mark svg circle{fill:#e33d4c}
+.age-denied .brand{margin-top:22px}
+.age-denied .tagline{margin-top:7px}
+.age-denied .splash-glint{margin-top:19px}
+.age-warning{
+  width:min(100%,350px);margin-top:34px;padding:20px 19px 18px;
+  border-radius:20px;border:1px solid rgba(255,113,124,.28);
+  background:linear-gradient(145deg,rgba(75,24,34,.56),rgba(35,17,27,.72));
+  box-shadow:0 16px 40px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06);
+}
+.age-warning-title{font-size:17px;letter-spacing:.12em;font-weight:900;color:#ff6975;margin-bottom:11px}
+.age-warning-copy{font-size:12px;line-height:1.65;color:#e4d9dd}
+.age-warning-copy strong{color:#fff}
+.age-warning-foot{font-size:9px;line-height:1.5;letter-spacing:.1em;color:#a9b7ca;margin-top:16px;text-transform:uppercase}
+@media(max-height:620px){
+  .age-layer{padding-top:12px;padding-bottom:12px}
+  .age-gate-card{padding:20px 18px}
+  .age-warning{margin-top:20px;padding:15px}
+  .age-denied .logo-mark{width:76px;height:76px;border-radius:25px}
+  .age-denied .logo-mark svg{width:40px;height:40px}
+  .age-denied .brand{font-size:18px;margin-top:15px}
+}
+
 </style>
 </head>
 <body>
@@ -313,6 +378,45 @@ button svg{
     <div class="brand">SALAH SAMBUNG</div>
     <div class="tagline">Every message has a story</div>
     <div class="splash-glint"></div>
+  </section>
+
+  <section class="age-layer" id="ageGate" aria-label="Pembatasan usia" aria-modal="true" role="dialog">
+    <div class="age-gate-card">
+      <div class="age-kicker">SALAH SAMBUNG · AGE RESTRICTION</div>
+      <h1 class="age-title">KONTEN KHUSUS DEWASA</h1>
+      <p class="age-copy">Game ini ditujukan khusus untuk pengguna berusia 18 tahun ke atas.</p>
+      <p class="age-question">Apakah kamu sudah berusia 18 tahun atau lebih?</p>
+      <div class="age-actions">
+        <button class="age-choice yes" id="ageYes" type="button">YES</button>
+        <button class="age-choice no" id="ageNo" type="button">NO</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="age-layer age-denied" id="ageDenied" aria-label="Akses ditolak">
+    <div class="age-denied-content">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M13 17.5C13 13.9 15.9 11 19.5 11h25C48.1 11 51 13.9 51 17.5v19C51 40.1 48.1 43 44.5 43H31L19 53v-10h-.5C14.9 43 12 40.1 12 36.5v-19Z" stroke="#F2F8FF" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M23 26h18M23 33h11" stroke="#F2F8FF" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="45" cy="47" r="7" fill="#E33D4C" stroke="#EAF5FF" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="brand">SALAH SAMBUNG</div>
+      <div class="tagline">Every message has a story</div>
+      <div class="splash-glint"></div>
+      <div class="age-warning">
+        <div class="age-warning-title">AKSES DITOLAK</div>
+        <div class="age-warning-copy">
+          Game <strong>SALAH SAMBUNG</strong> hanya diperuntukkan bagi pengguna berusia <strong>18 tahun ke atas</strong>.
+          <br><br>
+          Di dalam game terdapat tema dan materi dewasa yang tidak sesuai untuk anak-anak dan remaja.
+          <br><br>
+          Jika kamu belum berusia 18 tahun, jangan melanjutkan permainan ini. Silakan tutup halaman ini.
+        </div>
+        <div class="age-warning-foot">BABY HUEY PROJECT · 18+ ONLY</div>
+      </div>
+    </div>
   </section>
 
   <section class="screen wa-home-screen" id="whatsAppHome" aria-label="Beranda WhatsApp">
@@ -464,7 +568,7 @@ button svg{
 
 
 
-<script src="app.js?v=0.8.14"></script>
+<script src="app.js?v=0.8.16-agegate"></script>
 
 </body>
 </html>

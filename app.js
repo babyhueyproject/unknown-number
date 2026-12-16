@@ -236,7 +236,7 @@ function papCooldownMessage(){
   const bank=levelDialogueBank();
   const softReplies={
     early:"Hehe, kamu lagi penasaran sama aku, ya? Aku jadi salting. Cerita dulu dong, hari kamu gimana? 😊",
-    orange:"Kamu tuh bikin aku geer. Tapi aku lagi pengin dengar cerita kamu dulu. Hari ini ada hal seru nggak?",
+    orange:"Kamu tuh bikin aku geer. Tapi aku lagi pingin dengar cerita kamu dulu. Hari ini ada hal seru nggak?",
     brown:"Aku senang kamu masih penasaran. Eh, aku jadi kepikiran sesuatu… akhir-akhir ini apa yang paling bikin kamu bahagia?",
     blue:"Hehe, nanti aku kasih kejutan kecil. Sekarang temenin aku ngobrol sebentar, yuk. 🌙",
     purple:"Ih, kamu ini. Aku lebih suka kalau kamu kangen ngobrol sama aku, bukan cuma kangen lihat fotoku. 😉"
@@ -449,7 +449,7 @@ function papReply(){
     "Ya ampun, kalau kamu yang minta susah nolaknya 😌",
     "Jangan senyum-senyum sendiri lihatnya, ya. Atau… boleh juga sih 😉",
     "Aku jadi agak salting kalau kamu perhatian begini.",
-    "Pas banget kamu minta. Aku lagi pengin dimanja sedikit 🙈",
+    "Pas banget kamu minta. Aku lagi pingin dimanja sedikit 🙈",
     "Kamu makin berani ya… untung aku mulai suka 😏",
     "Ini satu lagi. Tapi kayaknya aku mulai suka bikin kamu penasaran.",
     "Yang ini spesial. Jangan lupa, kamu sudah jadi orang yang cukup dekat buat aku ❤️"
@@ -571,7 +571,7 @@ function respondCore(text){
     const level=currentHeartLevel();
     const cooldownReply=papCooldownMessage();
     if(cooldownReply)return cooldownReply;
-    if(level===5)return "Aku lagi pengin kamu fokus sama cerita kita dulu. Jangan cuma kangen fotoku, ya? 💜";
+    if(level===5)return "Aku lagi pingin kamu fokus sama cerita kita dulu. Jangan cuma kangen fotoku, ya? 💜";
     if(papCount<CHARACTER_PHOTOS.length){papReply();return "__PHOTO_SENT__";}
     return "Hehe, semua fotoku sudah aku kirim. Yang terakhir itu memang khusus buat kamu ❤️";
   }
@@ -630,7 +630,7 @@ function respondCore(text){
     if(sameTopic)return pick(obj.q,"question-"+t);
     return pick(obj.a,"topic-"+t)+" "+pick(obj.q,"question-"+t);
   }
-  if(text.trim().endsWith("?"))return responseBankFallback()||pick(["Hmm, aku belum nangkep maksud pertanyaanmu. Bisa jelasin sedikit lagi?","Aku pengin jawab, tapi takut salah paham. Maksud kamu yang mana nih?"],"question");
+  if(text.trim().endsWith("?"))return responseBankFallback()||pick(["Hmm, aku belum nangkep maksud pertanyaanmu. Bisa jelasin sedikit lagi?","Aku pingin jawab, tapi takut salah paham. Maksud kamu yang mana nih?"],"question");
   // Fase awal: bahasa ringan seperti dua orang yang baru salah sambung, bukan langsung membahas hubungan.
   if(state.turn<=5){
     return pick([

@@ -165,6 +165,13 @@ function revealBeat(){
 
 let papCount=0,characterNamed=false,rainaKnown=false,blocked=false,rudeCount=0;
 const sentPhotoIndices=[];
+// Monetization access is intentionally session-only and never added to the story save.
+const paymentSessionUnlocks=new Set();
+// Cloudflare Worker endpoint. Set this to the deployed Worker URL.
+const PAYMENT_WORKER_URL="https://salah-sambung-payment.babyhuesend.workers.dev";
+const PAYMENT_SESSION_ID=(()=>{try{return crypto.randomUUID();}catch(e){return "ss-"+Date.now()+"-"+Math.random().toString(36).slice(2);}})();
+let pendingPaymentItem=null;
+let currentViewerPhotoIndex=null;
 // PAP cooldown: one photo per local calendar day, and the next one requires a higher heart level.
 let papPending=false;
 // Status PAP dan leveling disimpan terpisah. PAP memakai kalender WIB;
@@ -324,41 +331,112 @@ function closeProfile(){
   if(homeName)homeName.textContent="Nomor tidak dikenal";
   $("#presence").textContent="Anda telah diblokir";
 }
+const REGULAR_PHOTO_PRICES=[1667,1667,1667,1667,1667,1667,1666,1666,1666];
+function paymentFormatRupiah(value){return "Rp"+Number(value).toLocaleString("id-ID");}
+function getOwnedPhotoIndices(){const owned=new Set([...sentPhotoIndices,...paymentSessionUnlocks]);if(!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX))owned.delete(SPECIAL_PHOTO_INDEX);return owned;}
+function getMissingRegularPhotoIndices(){const owned=getOwnedPhotoIndices();return CHARACTER_PHOTOS.map((_,i)=>i).filter(i=>i!==SPECIAL_PHOTO_INDEX&&!owned.has(i));}
+function openPaymentOverlay(item){
+  const layer=$("#paymentLayer");if(!layer)return;
+  pendingPaymentItem=item;
+  $("#paymentTitle").textContent=item.kind==="special"?"UNLOCK SPECIAL MOMENT":"UNLOCK FOTO RAINA";
+  $("#paymentDescription").textContent=item.kind==="special"?"Buka momen spesial Raina.":"Buka foto Raina yang kamu pilih.";
+  $("#paymentAmount").textContent=paymentFormatRupiah(item.price);
+  $("#paymentProofInput").value="";$("#paymentUploadLabel").textContent="Pilih screenshot bukti pembayaran";
+  $("#paymentStatus").textContent="Bukti pembayaran akan diperiksa sebelum foto dibuka.";
+  $("#paymentCheckButton").disabled=true;layer.classList.add("active");
+}
+function closePaymentOverlay(){
+  const closedItem=pendingPaymentItem;
+  const layer=$("#paymentLayer");if(layer)layer.classList.remove("active");pendingPaymentItem=null;
+  if(closedItem?.kind==="special"&&!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX)){
+    currentViewerPhotoIndex=SPECIAL_PHOTO_INDEX;
+    const preview=$("#viewerImage");preview.src=CHARACTER_PHOTOS[SPECIAL_PHOTO_INDEX];preview.classList.add("locked-preview");
+    $("#photoViewer").classList.add("active");
+  }
+}
+function requestRegularPhotoPurchase(photoIndex){if(!Number.isInteger(photoIndex))return;const missing=getMissingRegularPhotoIndices();if(!missing.includes(photoIndex))return;openPaymentOverlay({kind:"regular",photoIndex,photoId:CHARACTER_PHOTOS[photoIndex].split("/").pop().replace(/\.[^.]+$/, ""),price:REGULAR_PHOTO_PRICES[photoIndex]||1666});}
+function requestSpecialPhotoPurchase(){if(paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX)){showPhoto(SPECIAL_PHOTO_INDEX);return;}openPaymentOverlay({kind:"special",photoIndex:SPECIAL_PHOTO_INDEX,photoId:"99_special-moment",price:15000});}
+window.openRainaPayment=(kind="regular",photoIndex)=>kind==="special"?requestSpecialPhotoPurchase():requestRegularPhotoPurchase(photoIndex);
+
 function renderGallery(){
   const grid=$("#galleryGrid");grid.innerHTML="";
-  sentPhotoIndices.forEach((photoIndex,order)=>{
-    const card=document.createElement("div");card.className="gallery-photo";
-    const image=document.createElement("img");image.src=CHARACTER_PHOTOS[photoIndex];image.alt="Foto Raina "+(order+1);
-    card.append(image);card.addEventListener("click",()=>showPhoto(photoIndex));grid.append(card);
+  CHARACTER_PHOTOS.forEach((src,photoIndex)=>{
+    const isSpecial=photoIndex===SPECIAL_PHOTO_INDEX;
+    const owned=isSpecial?paymentSessionUnlocks.has(photoIndex):getOwnedPhotoIndices().has(photoIndex);
+    const card=document.createElement("button");card.type="button";card.className="gallery-photo"+(owned?" is-owned":" is-locked");
+    card.setAttribute("aria-label",owned?"Buka foto Raina "+(photoIndex+1):"Unlock foto Raina "+(photoIndex+1));
+    const image=document.createElement("img");image.src=src;image.alt=owned?"Foto Raina "+(photoIndex+1):"Foto Raina terkunci";
+    if(!owned){image.classList.add("gallery-spoiler");image.loading="lazy";}
+    card.append(image);
+    if(!owned){const lock=document.createElement("span");lock.className="gallery-lock";lock.setAttribute("aria-hidden","true");lock.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';card.append(lock);}
+    card.addEventListener("click",()=>{
+      if(owned)showPhoto(photoIndex);
+      else if(isSpecial)requestSpecialPhotoPurchase();
+      else requestRegularPhotoPurchase(photoIndex);
+    });
+    grid.append(card);
   });
-  $("#galleryCount").textContent=papCount+"/"+CHARACTER_PHOTOS.length;
+  const ownedCount=CHARACTER_PHOTOS.filter((_,i)=>i===SPECIAL_PHOTO_INDEX?paymentSessionUnlocks.has(i):getOwnedPhotoIndices().has(i)).length;
+  $("#galleryCount").textContent=ownedCount+"/"+CHARACTER_PHOTOS.length;
 }
 function showPhoto(i){
-  if(i===SPECIAL_PHOTO_INDEX&&!revealedSpecialPhoto){
-    revealedSpecialPhoto=true;
-    document.querySelectorAll('.photo-bubble.special-spoiler').forEach(el=>el.classList.remove("special-spoiler"));
-    if(typeof saveGame==="function")saveGame();
+  if(i===SPECIAL_PHOTO_INDEX&&!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX)){
+    requestSpecialPhotoPurchase();return;
   }
+  currentViewerPhotoIndex=i;
+  $("#viewerImage").classList.remove("locked-preview");
   $("#viewerImage").src=CHARACTER_PHOTOS[i];
   $("#photoViewer").classList.add("active");
 }
 function showProfilePortrait(){
+  currentViewerPhotoIndex=null;$("#viewerImage").classList.remove("locked-preview");
   $("#viewerImage").src=CHARACTER_AVATAR_FULL||CHARACTER_AVATAR;
   $("#photoViewer").classList.add("active");
 }
-function closePhoto(){$("#photoViewer").classList.remove("active");}
+function closePhoto(){$("#photoViewer").classList.remove("active");$("#viewerImage").classList.remove("locked-preview");currentViewerPhotoIndex=null;}
+async function makeWatermarkedPhotoData(index){
+  const [photoResponse, watermarkResponse]=await Promise.all([
+    fetch(CHARACTER_PHOTOS[index]),
+    fetch("assets/watermark/IG-hanya-raina.png")
+  ]);
+  if(!photoResponse.ok)throw new Error("Foto tidak dapat dimuat");
+  if(!watermarkResponse.ok)throw new Error("Aset watermark PNG tidak dapat dimuat");
+  const [photoBlob, watermarkBlob]=await Promise.all([photoResponse.blob(),watermarkResponse.blob()]);
+  const [bitmap, watermark]=await Promise.all([createImageBitmap(photoBlob),createImageBitmap(watermarkBlob)]);
+  const canvas=document.createElement("canvas");canvas.width=bitmap.width;canvas.height=bitmap.height;
+  const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0);
+  // Gunakan artwork PNG transparan asli; tidak merender ulang teks/font.
+  // Skala diperkecil agar watermark tetap terbaca tetapi tidak mendominasi foto.
+  const sx=191, sy=0, sw=1664, sh=520;
+  const markWidth=canvas.width*.36;
+  const markHeight=markWidth*(sh/sw);
+  const x=canvas.width*.055;
+  const y=canvas.height-markHeight-canvas.height*.045;
+  ctx.drawImage(watermark,sx,sy,sw,sh,x,y,markWidth,markHeight);
+  bitmap.close();watermark.close();
+  return canvas.toDataURL("image/jpeg",.95);
+}
+async function openWatermarkedPhotoTab(){
+  if(!Number.isInteger(currentViewerPhotoIndex))return;
+  const tab=window.open("about:blank","_blank");
+  if(!tab){alert("Izinkan pop-up untuk membuka foto di tab baru.");return;}
+  try{const data=await makeWatermarkedPhotoData(currentViewerPhotoIndex);tab.location.href=data;}
+  catch(e){tab.close();alert("Foto belum bisa disiapkan. Coba lagi.");}
+}
+async function exportWatermarkedPhoto(){
+  if(!Number.isInteger(currentViewerPhotoIndex))return;
+  const index=currentViewerPhotoIndex;
+  try{const data=await makeWatermarkedPhotoData(index);const a=document.createElement("a");a.href=data;a.download=(CHARACTER_PHOTOS[index].split("/").pop()||"raina-photo").replace(/\.[^.]+$/,"")+"-IG-hanya.raina.jpg";document.body.appendChild(a);a.click();a.remove();}
+  catch(e){alert("Foto belum bisa disiapkan untuk disimpan. Coba lagi.");}
+}
 function addPhotoMessage(i){
   sentPhotoIndices.push(i);
   const row=document.createElement("div");row.className="rowmsg in photo";row.dataset.photoIndex=String(i);
   const bubble=document.createElement("div");bubble.className="bubble";
   const image=document.createElement("img");image.className="photo-bubble";image.src=CHARACTER_PHOTOS[i];image.alt="PAP Raina";
-  if(i===SPECIAL_PHOTO_INDEX&&!revealedSpecialPhoto)image.classList.add("special-spoiler");
+  if(i===SPECIAL_PHOTO_INDEX&&!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX))image.classList.add("special-spoiler");
   image.addEventListener("click",()=>{
-    if(i===SPECIAL_PHOTO_INDEX&&!revealedSpecialPhoto){
-      revealedSpecialPhoto=true;
-      document.querySelectorAll('.photo-bubble.special-spoiler').forEach(el=>el.classList.remove("special-spoiler"));
-      if(typeof saveGame==="function")saveGame();
-    }
+    if(i===SPECIAL_PHOTO_INDEX&&!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX)){requestSpecialPhotoPurchase();return;}
     showPhoto(i);
   });
   const caption=document.createElement("div");caption.className="photo-caption";caption.textContent=PHOTO_CAPTIONS[i]||"Sedikit momen dari hariku. ❤️";
@@ -1009,7 +1087,7 @@ function restoreGame() {
     papQuotaDate=f.papQuotaDate||"";
     papUsedToday=Number(f.papUsedToday)||0;
     brownBonusUsed=!!f.brownBonusUsed;
-    revealedSpecialPhoto=!!f.revealedSpecialPhoto;
+    revealedSpecialPhoto=false;
     forcedHeartLevel=Number(f.forcedHeartLevel)||0;
     sentPhotoIndices.splice(0,sentPhotoIndices.length,...(f.sentPhotoIndices||[]));
 
@@ -1039,7 +1117,7 @@ function restoreGame() {
         const image=document.createElement("img");image.className="photo-bubble";image.src=CHARACTER_PHOTOS[item.index];image.alt="PAP Raina";
         if(item.index===SPECIAL_PHOTO_INDEX&&!revealedSpecialPhoto)image.classList.add("special-spoiler");
         image.addEventListener("click",()=>{
-          if(item.index===SPECIAL_PHOTO_INDEX&&!revealedSpecialPhoto){revealedSpecialPhoto=true;document.querySelectorAll('.photo-bubble.special-spoiler').forEach(el=>el.classList.remove("special-spoiler"));saveGame();}
+          if(item.index===SPECIAL_PHOTO_INDEX&&!paymentSessionUnlocks.has(SPECIAL_PHOTO_INDEX)){requestSpecialPhotoPurchase();return;}
           showPhoto(item.index);
         });
         const caption=document.createElement("div");caption.className="photo-caption";caption.textContent=item.caption;
@@ -1347,6 +1425,64 @@ $("#profileBack").addEventListener("click",closeProfile);
 $("#profileAvatar").addEventListener("click",showProfilePortrait);
 $("#profileAvatar").style.cursor="pointer";
 $("#closeViewer").addEventListener("click",closePhoto);
+$("#photoViewer").addEventListener("contextmenu",e=>{e.preventDefault();exportWatermarkedPhoto();});
 $("#photoViewer").addEventListener("click",e=>{if(e.target.id==="photoViewer")closePhoto();});
+$("#paymentClose").addEventListener("click",closePaymentOverlay);
+$("#paymentLayer").addEventListener("click",e=>{if(e.target.id==="paymentLayer")closePaymentOverlay();});
+let selectedPaymentProof=null;
+$("#paymentProofInput").addEventListener("change",e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){selectedPaymentProof=null;$("#paymentCheckButton").disabled=true;$("#paymentStatus").textContent="Format file tidak didukung. Gunakan PNG, JPG, atau WEBP.";return;}
+  if(file.size>12*1024*1024){selectedPaymentProof=null;$("#paymentCheckButton").disabled=true;$("#paymentStatus").textContent="Ukuran screenshot maksimal 12 MB.";return;}
+  selectedPaymentProof=file;$("#paymentUploadLabel").textContent=file.name;
+  $("#paymentStatus").textContent="Screenshot siap diperiksa. Tekan tombol periksa pembayaran.";
+  $("#paymentCheckButton").disabled=false;
+});
+async function runPaymentOCR(file){
+  if(!window.Tesseract)throw new Error("Mesin OCR belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+  const result=await window.Tesseract.recognize(file,"eng",{logger:m=>{
+    if(m.status==="recognizing text")$("#paymentStatus").textContent="Membaca bukti transaksi… "+Math.round((m.progress||0)*100)+"%";
+  }});
+  return (result.data&&result.data.text)||"";
+}
+$("#paymentCheckButton").addEventListener("click",async()=>{
+  if(!selectedPaymentProof||!pendingPaymentItem)return;
+  const button=$("#paymentCheckButton");button.disabled=true;button.textContent="MEMERIKSA…";
+  try{
+    $("#paymentStatus").textContent="Membaca teks pada screenshot…";
+    const ocrText=await runPaymentOCR(selectedPaymentProof);
+    if(!ocrText.trim())throw new Error("Teks bukti tidak terbaca. Coba screenshot yang lebih jelas.");
+    $("#paymentStatus").textContent="Mencocokkan nominal dan status transaksi…";
+    let response;
+    try {
+      response=await fetch(PAYMENT_WORKER_URL.replace(/\/$/,"")+"/verify",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({ocrText,expectedAmount:pendingPaymentItem.price,photoId:pendingPaymentItem.photoId,sessionId:PAYMENT_SESSION_ID})
+      });
+    } catch (networkError) {
+      throw new Error("Tidak dapat terhubung ke Cloudflare Worker. Pastikan Worker sudah di-deploy, URL benar, dan endpoint /health bisa dibuka. Detail: "+(networkError.message||"koneksi/CORS gagal"));
+    }
+    let data={};try{data=await response.json();}catch(e){}
+    if(!response.ok||!data.ok)throw new Error(data.message||"Bukti pembayaran belum dapat diverifikasi.");
+    // Unlocks exist only in this page's memory; refreshing the page clears them.
+    paymentSessionUnlocks.add(pendingPaymentItem.photoIndex);
+    const item=pendingPaymentItem;pendingPaymentItem=null;$("#paymentLayer").classList.remove("active");
+    button.textContent="PERIKSA PEMBAYARAN";button.disabled=true;selectedPaymentProof=null;
+    if(item.kind==="regular")renderGallery();
+    if(item.kind==="special"){
+      const bubble=document.querySelector('.rowmsg.photo[data-photo-index="'+SPECIAL_PHOTO_INDEX+'"] .photo-bubble');
+      if(bubble)bubble.classList.remove("special-spoiler");
+      const preview=$("#viewerImage");preview.classList.remove("locked-preview");preview.src=CHARACTER_PHOTOS[SPECIAL_PHOTO_INDEX];
+      currentViewerPhotoIndex=SPECIAL_PHOTO_INDEX;$("#photoViewer").classList.add("active");
+    }else{
+      currentViewerPhotoIndex=item.photoIndex;$("#viewerImage").classList.remove("locked-preview");$("#viewerImage").src=CHARACTER_PHOTOS[item.photoIndex];$("#photoViewer").classList.add("active");
+    }
+    if(blocked)renderGallery();
+    alert(data.message||"Pembayaran cocok. Foto berhasil dibuka untuk sesi ini.");
+  }catch(error){
+    $("#paymentStatus").textContent=error.message||"Pemeriksaan gagal. Coba lagi.";
+    button.disabled=!selectedPaymentProof;
+  }finally{button.textContent="PERIKSA PEMBAYARAN";}
+});
 
 })().catch(err=>{console.error('SALAH SAMBUNG init error:',err);document.body.innerHTML='<div style="padding:24px;color:white;background:#081426;font:16px sans-serif">Gagal memuat bank.json. Pastikan folder proyek di-host melalui server atau GitHub Pages.</div>';});
